@@ -675,6 +675,15 @@ export function TourDetailPage() {
                       </div>
                     )}
 
+                    {/* セトリ */}
+                    <div className="tour-detail-page__setlist">
+                      <SetlistDisplay
+                        items={performance.setlist}
+                        songs={songs}
+                        onSongClick={handleSongClick}
+                      />
+                    </div>
+
                     {/* 関連リンク */}
                     {performance.detailPageUrls && performance.detailPageUrls.length > 0 && (
                       <div className="tour-detail-page__links">
@@ -729,15 +738,6 @@ export function TourDetailPage() {
                         </ul>
                       </div>
                     )}
-
-                    {/* セトリ */}
-                    <div className="tour-detail-page__setlist">
-                      <SetlistDisplay
-                        items={performance.setlist}
-                        songs={songs}
-                        onSongClick={handleSongClick}
-                      />
-                    </div>
 
                     {/* メモ */}
                     {performance.memo && (

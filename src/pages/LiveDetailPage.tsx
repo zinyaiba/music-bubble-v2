@@ -567,14 +567,37 @@ export function LiveDetailPage() {
                 </div>
               )}
 
+              {/* セトリセクション (要件 5.1) */}
+              <div className="live-detail-page__setlist">
+                <h2 className="live-detail-page__setlist-title">
+                  <svg
+                    className="live-detail-page__setlist-icon"
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M9 18V5l12-2v13" />
+                    <circle cx="6" cy="18" r="3" />
+                    <circle cx="18" cy="16" r="3" />
+                  </svg>
+                  セットリスト
+                </h2>
+                <SetlistDisplay items={live.setlist} songs={songs} onSongClick={handleSongClick} />
+              </div>
+
               {/* 関連リンクセクション */}
               {live.detailPageUrls && live.detailPageUrls.length > 0 && (
                 <div className="live-detail-page__links-section">
-                  <h2 className="live-detail-page__links-title">
+                  <h3 className="live-detail-page__links-title">
                     <svg
                       className="live-detail-page__links-icon"
-                      width="20"
-                      height="20"
+                      width="16"
+                      height="16"
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
@@ -586,7 +609,7 @@ export function LiveDetailPage() {
                       <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
                     </svg>
                     関連リンク
-                  </h2>
+                  </h3>
                   <ul className="live-detail-page__links">
                     {live.detailPageUrls.map((link, index) => (
                       <li key={index} className="live-detail-page__link-item">
@@ -628,47 +651,6 @@ export function LiveDetailPage() {
                 </div>
               )}
 
-              {/* セトリセクション (要件 5.1) */}
-              <div className="live-detail-page__setlist">
-                <h2 className="live-detail-page__setlist-title">
-                  <svg
-                    className="live-detail-page__setlist-icon"
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M9 18V5l12-2v13" />
-                    <circle cx="6" cy="18" r="3" />
-                    <circle cx="18" cy="16" r="3" />
-                  </svg>
-                  セットリスト
-                </h2>
-                <SetlistDisplay items={live.setlist} songs={songs} onSongClick={handleSongClick} />
-                <div className="live-detail-page__setlist-bingo-entry">
-                  <button
-                    type="button"
-                    className="live-detail-page__setlist-bingo-button"
-                    onClick={handleCreateSetlistBingo}
-                  >
-                    セトリ予想を作る
-                  </button>
-                  {bingoEntryError && (
-                    <p
-                      className="live-detail-page__setlist-bingo-error"
-                      role="alert"
-                      aria-live="assertive"
-                    >
-                      {bingoEntryError}
-                    </p>
-                  )}
-                </div>
-              </div>
-
               {/* メモセクション */}
               {live.memo && (
                 <section className="live-detail-page__memo">
@@ -677,8 +659,22 @@ export function LiveDetailPage() {
                 </section>
               )}
 
+              {bingoEntryError && (
+                <p className="live-detail-page__bingo-error" role="alert" aria-live="assertive">
+                  {bingoEntryError}
+                </p>
+              )}
+
               {/* アクションボタン */}
               <div className="live-detail-page__actions">
+                <button
+                  type="button"
+                  className="live-detail-page__bingo-button"
+                  onClick={handleCreateSetlistBingo}
+                  aria-label={`${live.title}のセトリ予想を作る`}
+                >
+                  <span>セトリ予想を作る</span>
+                </button>
                 <button
                   type="button"
                   className="live-detail-page__action-button live-detail-page__action-button--edit"

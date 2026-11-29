@@ -157,6 +157,32 @@ describe('LiveDetailPage existing behavior regression', () => {
     })
   })
 
+  it('セットリスト、関連リンク、セトリ予想ボタンの順に表示する', async () => {
+    const { container } = mountPage({
+      ...validLive,
+      detailPageUrls: [{ label: '公式サイト', url: 'https://example.com/live' }],
+    })
+    await flushAsyncUpdates()
+
+    const setlist = container.querySelector('.live-detail-page__setlist')
+    const links = container.querySelector('.live-detail-page__links-section')
+    const linksTitle = links?.querySelector('.live-detail-page__links-title')
+    const linksIcon = links?.querySelector('.live-detail-page__links-icon')
+    const actions = container.querySelector('.live-detail-page__actions')
+    const bingoButton = getButton(container, 'セトリ予想を作る')
+
+    expect(setlist).not.toBeNull()
+    expect(links).not.toBeNull()
+    expect(setlist!.compareDocumentPosition(links!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(
+      links!.compareDocumentPosition(bingoButton) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+    expect(actions?.firstElementChild).toBe(bingoButton)
+    expect(linksTitle?.tagName).toBe('H3')
+    expect(linksIcon?.getAttribute('width')).toBe('16')
+    expect(linksIcon?.getAttribute('height')).toBe('16')
+  })
+
   it('削除確認と削除後のライブ一覧遷移を維持する', async () => {
     const { container } = mountPage()
     await flushAsyncUpdates()

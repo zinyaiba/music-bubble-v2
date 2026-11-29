@@ -167,44 +167,37 @@
   color: var(--color-primary);
 }
 
-.live-detail-page__setlist-bingo-entry {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--spacing-sm);
-  margin-top: var(--spacing-md);
-}
-
-.live-detail-page__setlist-bingo-button {
+.live-detail-page__bingo-button {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: var(--spacing-sm) var(--spacing-lg);
-  border: none;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--color-secondary-dark);
+  color: var(--color-surface);
+  border: 1px solid var(--color-secondary-dark);
   border-radius: var(--border-radius-md);
-  background: var(--color-primary);
-  color: white;
   font-family: var(--font-family);
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
   cursor: pointer;
   transition: all var(--transition-fast);
 }
 
-.live-detail-page__setlist-bingo-button:hover {
-  background: var(--color-primary-dark);
+.live-detail-page__bingo-button:hover {
+  background: var(--color-text);
+  border-color: var(--color-text);
   transform: translateY(-1px);
   box-shadow: var(--shadow-md);
 }
 
-.live-detail-page__setlist-bingo-button:focus-visible {
+.live-detail-page__bingo-button:focus-visible {
   outline: 2px solid var(--color-text);
   outline-offset: 2px;
 }
 
-.live-detail-page__setlist-bingo-error {
+.live-detail-page__bingo-error {
   margin: 0;
+  padding: var(--spacing-sm) var(--spacing-lg) 0;
   color: var(--color-error);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-relaxed);
@@ -451,6 +444,10 @@
     align-items: center;
   }
 
+  .live-detail-page__bingo-button {
+    order: -2;
+  }
+
   /* 編集は主ボタンとして広く、削除は小さくして誤タップを防ぐ */
   .live-detail-page__action-button--edit {
     flex: 1;
@@ -560,18 +557,20 @@
 
 /* 関連リンクセクション */
 .live-detail-page__links-section {
-  padding: var(--spacing-lg);
-  border-bottom: var(--border-width-thin) solid var(--color-border-light);
+  background: var(--color-surface);
+  border-radius: var(--border-radius-md);
+  padding: var(--spacing-md);
+  box-shadow: var(--shadow-sm);
 }
 
 .live-detail-page__links-title {
-  margin: 0 0 var(--spacing-md);
-  font-size: var(--font-size-md);
+  margin: 0 0 var(--spacing-sm);
+  font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
   color: var(--color-text);
   display: flex;
   align-items: center;
-  gap: var(--spacing-sm);
+  gap: var(--spacing-xs);
 }
 
 .live-detail-page__links-icon {
@@ -579,12 +578,12 @@
 }
 
 .live-detail-page__links {
+  list-style: none;
   margin: 0;
   padding: 0;
-  list-style: none;
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-sm);
+  gap: var(--spacing-xs);
 }
 
 .live-detail-page__link-item {
@@ -595,38 +594,31 @@
   display: flex;
   align-items: center;
   gap: var(--spacing-sm);
-  padding: var(--spacing-sm) var(--spacing-md);
-  background: var(--color-background);
-  border: 1px solid var(--color-border);
+  padding: var(--spacing-sm);
   border-radius: var(--border-radius-md);
-  color: var(--color-text);
+  background: var(--color-background);
+  color: var(--color-primary);
   text-decoration: none;
+  font-size: var(--font-size-sm);
   transition: all var(--transition-fast);
 }
 
 .live-detail-page__link:hover {
   background: var(--color-surface-hover);
-  border-color: var(--color-primary);
-  transform: translateX(4px);
 }
 
-.live-detail-page__link:focus {
-  outline: none;
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px var(--color-primary-alpha);
+.live-detail-page__link:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .live-detail-page__link-icon {
+  display: inline-flex;
   flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   color: var(--color-primary);
 }
 
 .live-detail-page__link-label {
-  flex: 1;
-  font-size: var(--font-size-sm);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -678,10 +670,6 @@
 
   .live-detail-page__link {
     padding: var(--spacing-sm);
-  }
-
-  .live-detail-page__link-label {
-    font-size: var(--font-size-xs);
   }
 
   .live-detail-page__floating-back {

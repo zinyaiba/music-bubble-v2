@@ -18,6 +18,16 @@ export interface Announcement {
  */
 export const announcements: Announcement[] = [
   {
+    id: 'ann-2026-11-29-01',
+    title: 'ライブ詳細ページのUI調整',
+    content: `表示内容を微調整しました
+
+ライブ詳細ページにおいて、セトリ→関連リンク の順に表示するようにしました。
+`,
+    date: '2026-11-29',
+    type: 'update',
+  },
+  {
     id: 'ann-2026-09-07-01',
     title: 'ビンゴページのレイアウト周りを調整',
     content: `全体的にコンパクトなデザインに修正しました
