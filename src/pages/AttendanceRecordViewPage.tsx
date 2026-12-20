@@ -49,9 +49,10 @@ import {
   generateAttendanceQrPng,
 } from '../services/attendanceRecords/qrPngService'
 import { ATTENDANCE_QR_LABEL_MAX_LENGTH } from '../services/attendanceRecords/qrCodeService'
+import { shareOrDownloadAttendanceImages } from '../services/attendanceRecords/imageShareService'
 import {
-  saveAttendanceLiveListImage,
-  saveAttendanceStatsImage,
+  createAttendanceLiveListImageFile,
+  createAttendanceStatsImageFile,
 } from '../services/attendanceRecords/statsImageService'
 import { openAttendanceXShare } from '../services/attendanceRecords/xShareService'
 import {
@@ -169,24 +170,28 @@ export function AttendanceRecordViewPage() {
 
   // まとめ画像の保存（同時に1件だけ）
   const summarySavingRef = useRef(false)
-  const [summarySaveState, setSummarySaveState] = useState<'idle' | 'saving' | 'success' | 'error'>(
-    'idle'
-  )
+  const [summarySaveState, setSummarySaveState] = useState<'idle' | 'saving' | 'error'>('idle')
   const canSaveSummary =
     stats !== null && allSongs !== null && (loadedRecord?.entries.length ?? 0) > 0
   const handleSaveSummary = () => {
     if (summarySavingRef.current || !canSaveSummary || !stats || !loadedRecord) return
     summarySavingRef.current = true
     setSummarySaveState('saving')
-    // まとめ画像と、参戦したライブ名の一覧画像の2枚を続けて保存する
+    // セトリ予想ビンゴの「画像で保存する」と同じ方式:
+    // まとめ画像とライブ一覧の画像の2枚を作り、共有メニューで渡す（使えない端末はダウンロード）
     const lives = loadedRecord.entries.map((entry) => entry.live)
-    saveAttendanceStatsImage({ stats, liveCount: loadedRecord.entries.length })
-      .then(() => saveAttendanceLiveListImage({ lives }))
+    Promise.all([
+      createAttendanceStatsImageFile({ stats, liveCount: loadedRecord.entries.length }),
+      createAttendanceLiveListImageFile({ lives }),
+    ])
+      .then((files) => shareOrDownloadAttendanceImages(files))
       .then(
-        () => {
+        (result) => {
           summarySavingRef.current = false
-          setSummarySaveState('success')
-          trackAttendanceAction('save_summary_png', loadedRecord.state.liveIds.length)
+          setSummarySaveState('idle')
+          if (result.kind !== 'cancelled') {
+            trackAttendanceAction('save_summary_png', loadedRecord.state.liveIds.length)
+          }
         },
         () => {
           summarySavingRef.current = false

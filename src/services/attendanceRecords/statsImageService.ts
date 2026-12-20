@@ -21,7 +21,6 @@ import {
   PREFECTURE_SHADE_LEVELS,
   PREFECTURE_TILES,
 } from '../../utils/japanPrefectures'
-import { downloadPngBlob } from '../browser/pngDownloadService'
 
 /** X投稿向けの画像サイズ（16:9） */
 export const ATTENDANCE_STATS_IMAGE_WIDTH = 1600 as const
@@ -29,10 +28,7 @@ export const ATTENDANCE_STATS_IMAGE_HEIGHT = 900 as const
 export const ATTENDANCE_STATS_FILENAME = 'live-attendance-summary.png' as const
 export const ATTENDANCE_LIVE_LIST_FILENAME = 'live-attendance-list.png' as const
 
-export type AttendanceStatsImageErrorCode =
-  | 'canvas_unavailable'
-  | 'png_blob_failed'
-  | 'download_failed'
+export type AttendanceStatsImageErrorCode = 'canvas_unavailable' | 'png_blob_failed'
 
 export class AttendanceStatsImageError extends Error {
   readonly code: AttendanceStatsImageErrorCode
@@ -508,31 +504,6 @@ export function drawAttendanceStatsImage(
   ctx.fillText('マロバブ', W - PAD, H - FOOTER_H / 2)
 }
 
-/** まとめ画像をPNGのFileとして作る（共有メニューへ渡す用） */
-export async function createAttendanceStatsImageFile(
-  input: AttendanceStatsImageInput
-): Promise<File> {
-  const canvas = document.createElement('canvas')
-  drawAttendanceStatsImage(canvas, input)
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
-  if (!blob || blob.type !== 'image/png') throw new AttendanceStatsImageError('png_blob_failed')
-  return new File([blob], ATTENDANCE_STATS_FILENAME, { type: 'image/png' })
-}
-
-/** PNGのBlob（File）を保存する */
-export function downloadAttendanceStatsImage(blob: Blob): void {
-  try {
-    downloadPngBlob(blob, ATTENDANCE_STATS_FILENAME)
-  } catch {
-    throw new AttendanceStatsImageError('download_failed')
-  }
-}
-
-/** まとめ画像を生成してPNGで保存する */
-export async function saveAttendanceStatsImage(input: AttendanceStatsImageInput): Promise<void> {
-  downloadAttendanceStatsImage(await createAttendanceStatsImageFile(input))
-}
-
 // ============================================
 // 参戦したライブ一覧の画像（1600×900）
 // ============================================
@@ -661,17 +632,25 @@ export function drawAttendanceLiveListImage(
   ctx.fillText('マロバブ', W - PAD, H - FOOTER_H / 2)
 }
 
-/** ライブ一覧の画像を生成してPNGで保存する */
-export async function saveAttendanceLiveListImage(
-  input: AttendanceLiveListImageInput
-): Promise<void> {
-  const canvas = document.createElement('canvas')
-  drawAttendanceLiveListImage(canvas, input)
+/** canvasをPNGのFileにする */
+async function canvasToPngFile(canvas: HTMLCanvasElement, filename: string): Promise<File> {
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
   if (!blob || blob.type !== 'image/png') throw new AttendanceStatsImageError('png_blob_failed')
-  try {
-    downloadPngBlob(blob, ATTENDANCE_LIVE_LIST_FILENAME)
-  } catch {
-    throw new AttendanceStatsImageError('download_failed')
-  }
+  return new File([blob], filename, { type: 'image/png' })
+}
+
+/** まとめ画像をPNGのFileとして作る */
+export function createAttendanceStatsImageFile(input: AttendanceStatsImageInput): Promise<File> {
+  const canvas = document.createElement('canvas')
+  drawAttendanceStatsImage(canvas, input)
+  return canvasToPngFile(canvas, ATTENDANCE_STATS_FILENAME)
+}
+
+/** ライブ一覧の画像をPNGのFileとして作る */
+export function createAttendanceLiveListImageFile(
+  input: AttendanceLiveListImageInput
+): Promise<File> {
+  const canvas = document.createElement('canvas')
+  drawAttendanceLiveListImage(canvas, input)
+  return canvasToPngFile(canvas, ATTENDANCE_LIVE_LIST_FILENAME)
 }
