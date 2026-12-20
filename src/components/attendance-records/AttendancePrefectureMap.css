@@ -1,0 +1,94 @@
+/**
+ * AttendancePrefectureMap スタイル
+ * マロバブのピンク系トークンで、参戦回数が多いほど濃く塗る。
+ */
+.attendance-map {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  min-width: 0;
+}
+
+.attendance-map__grid {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.attendance-map__tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 4px;
+  font-size: clamp(7px, 2.4vw, 11px);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+
+/* 参戦なし */
+.attendance-map__tile--level-0 {
+  border: 1px solid var(--color-border-light);
+  background: #fff;
+  color: var(--color-text-disabled);
+}
+
+.attendance-map__tile--level-1 {
+  background: var(--color-background-lighter);
+  color: var(--color-text);
+}
+
+.attendance-map__tile--level-2 {
+  background: var(--color-primary-light);
+  color: var(--color-text);
+}
+
+.attendance-map__tile--level-3 {
+  background: var(--color-primary-dark);
+  color: #fff;
+}
+
+.attendance-map__tile--level-4 {
+  background: var(--color-text-muted);
+  color: #fff;
+}
+
+.attendance-map__legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.attendance-map__legend-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+
+.attendance-map__overseas {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+  overflow-wrap: anywhere;
+}
+
+.attendance-map__overseas-label {
+  margin-right: var(--spacing-xs);
+  padding: 1px 6px;
+  border-radius: var(--border-radius-sm);
+  background: var(--color-background-light);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}

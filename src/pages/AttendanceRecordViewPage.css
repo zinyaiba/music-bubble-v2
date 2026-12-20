@@ -1,0 +1,338 @@
+/**
+ * AttendanceRecordViewPage スタイル
+ * AttendanceRecordCreatePageと同じDesign Systemトークン、800px中央配置、
+ * 320–767pxで横スクロールなしの1列配置。
+ *
+ * Requirements: 13.2, 13.6, 13.8, 13.10
+ */
+
+.attendance-view-page,
+.attendance-view-page *,
+.attendance-view-page *::before,
+.attendance-view-page *::after {
+  box-sizing: border-box;
+}
+
+.attendance-view-page {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  /* タイムラインと同じピンク→パープルのやわらかいグラデーション */
+  background:
+    linear-gradient(180deg, var(--color-primary-alpha) 0%, var(--color-secondary-alpha) 100%),
+    var(--color-background);
+  background-attachment: fixed;
+  color: var(--color-text);
+}
+
+.attendance-view-page__main {
+  width: 100%;
+  min-width: 0;
+  padding-top: calc(var(--header-height) + var(--spacing-sm));
+  padding-right: calc(var(--spacing-md) + var(--safe-area-right));
+  padding-bottom: calc(var(--navigation-height) + var(--spacing-lg));
+  padding-left: calc(var(--spacing-md) + var(--safe-area-left));
+}
+
+.attendance-view-page__content {
+  display: grid;
+  width: 100%;
+  max-width: 800px;
+  min-width: 0;
+  margin: 0 auto;
+  gap: var(--spacing-md);
+}
+
+.attendance-view-page__section {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+  border: var(--border-width-thin) solid var(--color-primary-light);
+  border-radius: var(--border-radius-xl);
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: var(--shadow-md);
+}
+
+.attendance-view-page__loading {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+  overflow-wrap: anywhere;
+}
+
+.attendance-view-page__url-field {
+  flex: 1 1 100%;
+  width: 100%;
+  min-width: 0;
+  padding: var(--spacing-sm);
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--border-radius-md);
+  background: var(--color-background);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  user-select: text;
+}
+
+.attendance-view-page__url-field:focus-visible {
+  outline: var(--border-width-normal) solid var(--color-text);
+  outline-offset: 2px;
+}
+
+/* 編集 → URLコピー/QR（1行2ボタン） → X共有 の縦並び */
+.attendance-view-page__actions {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.attendance-view-page__actions > .attendance-view-page__button {
+  width: 100%;
+}
+
+.attendance-view-page__button-row {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-sm);
+}
+
+/* QRコードを非表示にしている間はURLコピーを1列で表示する */
+.attendance-view-page__button-row--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.attendance-view-page__qr-actions {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+}
+
+/* QRコード上部に表示する名前の入力 */
+.attendance-view-page__qr-name {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  width: 100%;
+  max-width: 320px;
+  margin: 0 auto;
+}
+
+.attendance-view-page__qr-name-label {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.attendance-view-page__qr-name-input {
+  width: 100%;
+  min-width: 0;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--border-radius-md);
+  background: var(--color-background);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 16px; /* 16px以上でiOSの自動ズームを防止 */
+}
+
+.attendance-view-page__qr-name-input::placeholder {
+  color: var(--color-text-disabled);
+  font-size: var(--font-size-sm);
+}
+
+.attendance-view-page__qr-name-input:focus-visible {
+  outline: var(--border-width-normal) solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.attendance-view-page__progress {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+/* QRコードを作成できない件数のときの案内 */
+.attendance-view-page__note {
+  margin: 0;
+  padding: var(--spacing-sm);
+  border-radius: var(--border-radius-md);
+  background: var(--color-background-light);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+  overflow-wrap: anywhere;
+}
+
+.attendance-view-page__copied {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.attendance-view-page__error {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm);
+  border: var(--border-width-thin) solid var(--color-error);
+  border-radius: var(--border-radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.attendance-view-page__error p {
+  min-width: 0;
+  margin: 0;
+  line-height: var(--line-height-normal);
+  overflow-wrap: anywhere;
+}
+
+.attendance-view-page__error-text {
+  margin: 0;
+  padding: var(--spacing-sm);
+  border: var(--border-width-thin) solid var(--color-error);
+  border-radius: var(--border-radius-md);
+  color: var(--color-error);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.attendance-view-page__button {
+  display: inline-flex;
+  max-width: 100%;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--border-radius-lg);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-normal);
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.attendance-view-page__button--secondary {
+  border: var(--border-width-thin) solid var(--color-secondary-light);
+  background: #fff;
+  color: var(--color-text);
+}
+
+.attendance-view-page__button--secondary:hover {
+  border-color: var(--color-primary-dark);
+  background: var(--color-surface-hover);
+}
+
+.attendance-view-page__button--primary {
+  border: var(--border-width-normal) solid var(--color-text);
+  background: var(--color-primary-dark);
+  color: var(--color-surface);
+  font-weight: var(--font-weight-bold);
+}
+
+.attendance-view-page__button--primary:hover:not(:disabled) {
+  background: var(--color-text);
+  box-shadow: var(--shadow-md);
+}
+
+/* まとめ画像の保存（3行目でXで共有すると並ぶ） */
+.attendance-view-page__button--summary {
+  border: none;
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+  color: #fff;
+  font-weight: var(--font-weight-bold);
+  box-shadow: var(--shadow-md);
+}
+
+.attendance-view-page__button--summary:hover:not(:disabled) {
+  box-shadow: var(--shadow-lg);
+  filter: brightness(1.05);
+}
+
+/* X共有（楽曲・ライブ詳細ページと同じX公式配色） */
+.attendance-view-page__button--x {
+  gap: var(--spacing-xs);
+  border: var(--border-width-thin) solid #000;
+  background: #000;
+  color: #fff;
+}
+
+.attendance-view-page__button--x:hover:not(:disabled) {
+  border-color: #333;
+  background: #333;
+}
+
+.attendance-view-page__button--x svg {
+  flex-shrink: 0;
+}
+
+.attendance-view-page__button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.attendance-view-page__button:focus-visible {
+  outline: var(--border-width-normal) solid var(--color-text);
+  outline-offset: var(--spacing-xs);
+}
+
+@media (max-width: 767px) {
+  .attendance-view-page__main {
+    padding-right: calc(var(--spacing-sm) + var(--safe-area-right));
+    padding-left: calc(var(--spacing-sm) + var(--safe-area-left));
+  }
+
+  .attendance-view-page__section {
+    padding: var(--spacing-sm);
+  }
+
+  .attendance-view-page__error {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  /* QRコードを非表示にしている間はURLコピーを1列で表示する */
+  .attendance-view-page__button-row--single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .attendance-view-page__qr-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .attendance-view-page__button {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .attendance-view-page__button-row .attendance-view-page__button {
+    padding-inline: var(--spacing-xs);
+    font-size: var(--font-size-sm);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .attendance-view-page__button {
+    transition: none;
+  }
+}

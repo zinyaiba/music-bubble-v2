@@ -15,6 +15,7 @@ import type { SongSortType } from '../../utils/songSorting'
 import type { SongPerformanceStats } from '../../utils/songPerformanceStats'
 import { SongCard } from './SongCard'
 import type { SongDisplayMode } from './SongCard'
+import { isCoverSong, isOwnedSong } from '../../utils/songOwnership'
 import './SongList.css'
 
 /** 表示モードの定義 */
@@ -90,28 +91,7 @@ function isOtherArtist(song: Song): boolean {
 }
 
 /** カバー曲（原曲アーティストが登録されている）かチェック */
-function isCover(song: Song): boolean {
-  return !!song.originalArtists && song.originalArtists.length > 0
-}
-
-/** 持ち曲として部分一致で判定するアーティスト名 */
-const OWNED_ARTIST_NAME_PARTS = [
-  '栗林みな実',
-  'exige',
-  'SoutherN',
-  'Star☆Pierce',
-  'ワイルド三人娘',
-] as const
-
-/** 持ち曲（対象アーティストの単独名義、かつ原曲アーティスト未登録）かチェック */
-function isOwnedSong(song: Song): boolean {
-  if (!song.artists || song.artists.length !== 1 || isCover(song)) {
-    return false
-  }
-
-  const artist = song.artists[0]
-  return artist === 'Minami' || OWNED_ARTIST_NAME_PARTS.some((name) => artist.includes(name))
-}
+const isCover = isCoverSong
 
 /** フィルタを適用 */
 function applyFilter(songs: Song[], filter: ContentFilterValue): Song[] {

@@ -103,7 +103,7 @@ function generatePostContent(live: Pick<Live, 'id' | 'title' | 'dateTime' | 'ven
   const liveUrl = `${origin}${basePath}/lives/${encodeURIComponent(live.id)}`
   const date = formatPostDate(live.dateTime)
 
-  return `【${live.title}】\n${date} ${live.venueName}\n\n～ここにライブの思い出を記載～\n\n${liveUrl}\n#栗林みな実 #マロバブ #栗の歴史に触れてみて`
+  return `【${live.title}】\n${date} ${live.venueName}\n\n${liveUrl}\n#栗林みな実 #マロバブ #栗の歴史に触れてみて`
 }
 
 /**

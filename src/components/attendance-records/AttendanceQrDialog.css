@@ -1,0 +1,82 @@
+/**
+ * AttendanceQrDialog styles (SharePrivacyDialogと同じmodal構成)
+ */
+.attendance-qr-dialog__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-index-modal);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: calc(var(--spacing-md) + var(--safe-area-top));
+  padding-right: calc(var(--spacing-md) + var(--safe-area-right));
+  padding-bottom: calc(var(--spacing-md) + var(--safe-area-bottom));
+  padding-left: calc(var(--spacing-md) + var(--safe-area-left));
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.attendance-qr-dialog {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  width: min(100%, 400px);
+  max-width: 100%;
+  min-width: 0;
+  max-height: calc(100dvh - (var(--spacing-xl) * 2));
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: var(--spacing-lg);
+  border: var(--border-width-thin) solid var(--color-border-light);
+  border-radius: var(--border-radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-xl);
+}
+
+.attendance-qr-dialog:focus {
+  outline: none;
+}
+
+.attendance-qr-dialog__title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+}
+
+.attendance-qr-dialog__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  min-width: 0;
+}
+
+.attendance-qr-dialog__close {
+  min-height: 44px;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--border-radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.attendance-qr-dialog__close:hover {
+  border-color: var(--color-primary);
+  background: var(--color-surface-hover);
+}
+
+.attendance-qr-dialog__close:focus-visible {
+  outline: var(--border-width-normal) solid var(--color-text);
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .attendance-qr-dialog {
+    padding: var(--spacing-md);
+  }
+}

@@ -32,6 +32,21 @@
   padding: var(--spacing-md);
 }
 
+/* 参戦記録作成入口の通知（aria-live領域。空のときは高さを持たない） */
+.live-list-page__attendance-status {
+  flex: none;
+  min-width: 0;
+  margin: 0;
+  padding: var(--spacing-sm) var(--spacing-md) 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.live-list-page__attendance-status:empty {
+  padding: 0;
+}
+
 /* コンテンツエリア */
 .live-list-page__content {
   flex: 1;
@@ -77,53 +92,101 @@
   color: var(--color-text-muted);
 }
 
-/* 新規追加ボタン（FAB） */
-.live-list-page__add-button {
+/* ライブ関連のフローティングアクション（SongListPageと同じ縦積み構成） */
+.live-list-page__floating-actions {
   position: fixed;
-  right: var(--spacing-lg);
+  right: calc(var(--spacing-lg) + var(--safe-area-right));
   bottom: calc(var(--navigation-height) + var(--spacing-lg) + var(--safe-area-bottom));
+  z-index: var(--z-index-sticky);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+/* 新規追加ボタン（FAB）と参戦記録作成ボタン（二次アクション） */
+.live-list-page__add-button,
+.live-list-page__attendance-button {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 56px;
   height: 56px;
   padding: 0;
+  border-radius: var(--border-radius-full);
+  box-shadow: var(--shadow-lg);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.live-list-page__add-button {
+  color: white;
   background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
   border: none;
-  border-radius: var(--border-radius-full);
-  color: white;
-  cursor: pointer;
-  box-shadow: var(--shadow-lg);
-  transition: all var(--transition-fast);
-  z-index: var(--z-index-sticky);
 }
 
-.live-list-page__add-button:hover {
-  transform: scale(1.05);
+.live-list-page__attendance-button {
+  color: var(--color-primary-dark);
+  background: #fff;
+  border: var(--border-width-thin) solid var(--color-primary);
+}
+
+.live-list-page__add-button:hover,
+.live-list-page__attendance-button:hover {
   box-shadow: var(--shadow-xl);
+  transform: scale(1.05);
 }
 
-.live-list-page__add-button:focus {
-  outline: none;
+.live-list-page__attendance-button:hover {
+  color: white;
+  background: var(--color-primary);
+}
+
+/* 濃色outline: --color-text は隣接背景に対して3:1以上（約8.8:1） */
+.live-list-page__add-button:focus-visible,
+.live-list-page__attendance-button:focus-visible {
+  outline: var(--border-width-normal) solid var(--color-text);
+  outline-offset: 2px;
   box-shadow:
     var(--shadow-xl),
     0 0 0 4px var(--color-primary-alpha);
 }
 
-.live-list-page__add-button:active {
+.live-list-page__add-button:active,
+.live-list-page__attendance-button:active {
   transform: scale(0.95);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-list-page__add-button,
+  .live-list-page__attendance-button {
+    transition: none;
+  }
+
+  .live-list-page__add-button:hover,
+  .live-list-page__attendance-button:hover,
+  .live-list-page__add-button:active,
+  .live-list-page__attendance-button:active {
+    transform: none;
+  }
 }
 
 /* レスポンシブ対応 */
 @media (max-width: 480px) {
-  .live-list-page__add-button {
-    right: var(--spacing-md);
+  .live-list-page__floating-actions {
+    right: calc(var(--spacing-md) + var(--safe-area-right));
     bottom: calc(var(--navigation-height) + var(--spacing-md) + var(--safe-area-bottom));
+  }
+
+  /* 48pxは最小操作領域44pxを満たす */
+  .live-list-page__add-button,
+  .live-list-page__attendance-button {
     width: 48px;
     height: 48px;
   }
 
-  .live-list-page__add-button svg {
+  .live-list-page__add-button svg,
+  .live-list-page__attendance-button svg {
     width: 20px;
     height: 20px;
   }
@@ -141,8 +204,46 @@
 
 /* タブレット以上 */
 @media (min-width: 768px) {
-  .live-list-page__add-button {
-    right: var(--spacing-xl);
-    bottom: calc(var(--navigation-height) + var(--spacing-xl));
+  .live-list-page__floating-actions {
+    right: calc(var(--spacing-xl) + var(--safe-area-right));
+    bottom: calc(var(--navigation-height) + var(--spacing-xl) + var(--safe-area-bottom));
+  }
+}
+
+/* 参戦記録ボタン: アイコンの下に小さく「参戦記録」と添える */
+.live-list-page__attendance-button {
+  flex-direction: column;
+  gap: 1px;
+}
+
+.live-list-page__attendance-icon {
+  overflow: visible;
+}
+
+/* ペンライトの中抜きはボタンの背景色で描く */
+.live-list-page__attendance-icon-hole {
+  stroke: #fff;
+  transition: stroke var(--transition-fast);
+}
+
+.live-list-page__attendance-button:hover .live-list-page__attendance-icon-hole {
+  stroke: var(--color-primary);
+}
+
+.live-list-page__attendance-label {
+  font-size: 9px;
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .live-list-page__attendance-button .live-list-page__attendance-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .live-list-page__attendance-label {
+    font-size: 8px;
   }
 }

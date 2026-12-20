@@ -1,0 +1,167 @@
+/**
+ * AttendanceStatsSummary スタイル
+ * タイムラインページと同じピンク（--color-primary系）とパープル（--color-secondary系）の
+ * グラデーションでポップに見せる。
+ */
+.attendance-stats {
+  display: grid;
+  gap: var(--spacing-sm);
+  min-width: 0;
+}
+
+.attendance-stats__block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  min-width: 0;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: var(--border-width-thin) solid var(--color-primary-light);
+  border-left: 5px solid var(--color-primary);
+  border-radius: var(--border-radius-lg);
+  background: linear-gradient(135deg, var(--color-primary-alpha) 0%, transparent 60%), #fff;
+  box-shadow: var(--shadow-sm);
+}
+
+/* レア曲はタイムラインのライブ項目と同じパープル系 */
+.attendance-stats__block--rare {
+  border-color: var(--color-secondary-light);
+  border-left-color: var(--color-secondary);
+  background: linear-gradient(135deg, var(--color-secondary-alpha) 0%, transparent 60%), #fff;
+}
+
+/* 地域は地図の濃淡が見やすいよう、白い背景で装飾を抑える */
+.attendance-stats__block--regions {
+  border: var(--border-width-thin) solid var(--color-border-light);
+  background: #fff;
+}
+
+.attendance-stats__heading {
+  margin: 0;
+  background: linear-gradient(
+    135deg,
+    var(--color-primary-dark) 0%,
+    var(--color-secondary-dark) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+}
+
+.attendance-stats__songs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.attendance-stats__song {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  min-width: 0;
+  margin: 0;
+}
+
+/* 順位バッジ（1〜3位で色を変える） */
+.attendance-stats__rank {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.6em;
+  padding: 2px 6px;
+  border-radius: var(--border-radius-full);
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+  color: #fff;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  box-shadow: var(--shadow-sm);
+}
+
+.attendance-stats__song:nth-child(1) .attendance-stats__rank {
+  background: linear-gradient(
+    135deg,
+    var(--color-primary-dark) 0%,
+    var(--color-secondary-dark) 100%
+  );
+}
+
+.attendance-stats__song:nth-child(3) .attendance-stats__rank {
+  background: linear-gradient(
+    135deg,
+    var(--color-primary-light) 0%,
+    var(--color-secondary-light) 100%
+  );
+  color: var(--color-text);
+}
+
+/* レア曲の印 */
+.attendance-stats__rare-mark {
+  flex-shrink: 0;
+  color: var(--color-secondary-dark);
+  font-size: var(--font-size-sm);
+}
+
+.attendance-stats__song-title {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.attendance-stats__count {
+  flex-shrink: 0;
+  padding: 1px 8px;
+  border-radius: var(--border-radius-full);
+  background: var(--color-primary-alpha);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.attendance-stats__block--rare .attendance-stats__count {
+  background: var(--color-secondary-alpha);
+  color: var(--color-secondary-dark);
+}
+
+.attendance-stats__empty {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.attendance-stats__note {
+  margin: -2px 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.attendance-stats__error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.attendance-stats__retry {
+  min-height: 32px;
+  padding: 2px var(--spacing-sm);
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--border-radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.attendance-stats__retry:focus-visible {
+  outline: var(--border-width-normal) solid var(--color-text);
+  outline-offset: 2px;
+}

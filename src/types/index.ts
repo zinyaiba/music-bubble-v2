@@ -371,6 +371,51 @@ export type {
   ValidationResult,
 } from './setlistBingo'
 
+// 参戦記録
+export {
+  ATTENDANCE_SCHEMA_VERSION,
+  MAX_LIVE_ID_CODE_POINTS,
+  MAX_ATTENDANCE_URL_LENGTH,
+  MAX_ATTENDANCE_QR_SELECTIONS,
+  ATTENDANCE_QR_ENABLED,
+  MAX_DECODED_ATTENDANCE_BYTES,
+} from './attendanceRecord'
+export type {
+  AttendanceRecordState,
+  AttendancePayloadV1,
+  AttendanceSortOrder,
+  AttendanceFilterState,
+  AttendanceCreateMode,
+  AttendanceCreateModel,
+  AttendanceEntry,
+  AttendanceRecord,
+  AttendanceCreateRouteState,
+  AttendanceViewRouteState,
+  AttendanceStateValidationCode,
+  AttendanceStateValidationResult,
+  AttendanceDecodeFailureCode,
+  AttendanceDecodeResult,
+  AttendanceUrlFailureCode,
+  AttendanceUrlResult,
+  AttendanceReadFailureCode,
+  AttendanceReadResult,
+  AttendanceBuildFailureCode,
+  AttendanceBuildResult,
+  AttendanceLiveLoadErrorCode,
+  AttendanceCreateStatus,
+  AttendanceViewResolution,
+  AttendanceViewLoadState,
+  ClipboardErrorCode,
+  ClipboardResult,
+  QrDisplayErrorCode,
+  QrDisplayState,
+  AttendanceQrPngErrorCode,
+  XIntentErrorCode,
+  AttendanceOperation,
+  AttendanceOperationErrorCode,
+  AttendanceOperationState,
+} from './attendanceRecord'
+
 /**
  * 年月グループ
  */

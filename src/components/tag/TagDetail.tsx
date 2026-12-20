@@ -16,10 +16,10 @@ import './TagDetail.css'
 /**
  * ポスト内容を生成
  * フォーマット:
- * 私のおすすめタグこちら
- * タグ名
- * #マロバブ #栗林みな実
+ * 私のおすすめタグの楽曲はこちら！↓
+ * 🏷️タグ名🫧
  * タグ詳細ページへのURL
+ * #マロバブ #栗林みな実
  */
 function generatePostContent(tagName: string, _songs: Song[], tagId: string): string {
   // ベースURL（GitHub Pages）
@@ -32,7 +32,8 @@ function generatePostContent(tagName: string, _songs: Song[], tagId: string): st
   const line2 = `🏷️${tagName}🫧`
   const line3 = '#マロバブ #栗林みな実'
 
-  return `${line1}\n\n${line2}\n\n${tagUrl}\n\n${line3}`
+  // 空行を入れずに詰めて並べる
+  return `${line1}\n${line2}\n${tagUrl}\n${line3}`
 }
 
 export interface TagDetailProps {

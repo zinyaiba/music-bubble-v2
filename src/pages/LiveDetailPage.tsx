@@ -97,7 +97,7 @@ function generatePostContent(live: Pick<Live, 'id' | 'title' | 'dateTime' | 'ven
   const liveUrl = `${origin}${basePath}/lives/${encodeURIComponent(live.id)}`
   const date = formatPostDate(live.dateTime)
 
-  return `【${live.title}】\n${date} ${live.venueName}\n\n～ここにライブの思い出を記載～\n\n${liveUrl}\n#栗林みな実 #マロバブ #栗の歴史に触れてみて`
+  return `【${live.title}】\n${date} ${live.venueName}\n\n${liveUrl}\n#栗林みな実 #マロバブ #栗の歴史に触れてみて`
 }
 
 /**
@@ -111,9 +111,13 @@ export function LiveDetailPage() {
   const navigationState = location.state as {
     fromTimeline?: boolean
     fromSongDetail?: boolean
+    fromAttendanceRecord?: boolean
   } | null
-  const fromTimeline = navigationState?.fromTimeline === true
-  const fromSongDetail = navigationState?.fromSongDetail === true
+  // 楽曲詳細・タイムライン・参戦記録から来た場合は、一覧ではなく遷移元ページへ戻る
+  const returnToPrevious =
+    navigationState?.fromTimeline === true ||
+    navigationState?.fromSongDetail === true ||
+    navigationState?.fromAttendanceRecord === true
   const isOnline = useOnlineStatus()
 
   // ライブデータの状態
@@ -254,7 +258,7 @@ export function LiveDetailPage() {
 
   // 戻るナビゲーション（詳細画面からの遷移、または検索状態を保持した一覧へ戻る）
   const handleBack = useCallback(() => {
-    if (fromTimeline || fromSongDetail) {
+    if (returnToPrevious) {
       navigate(-1)
       return
     }
@@ -284,7 +288,7 @@ export function LiveDetailPage() {
       console.error('Failed to restore live list state:', err)
     }
     navigate('/lives')
-  }, [navigate, fromTimeline, fromSongDetail])
+  }, [navigate, returnToPrevious])
 
   // 編集ページへ遷移
   const handleEdit = useCallback(() => {
@@ -378,7 +382,7 @@ export function LiveDetailPage() {
               onRetry={!isOnline || error.includes('オフライン') ? undefined : handleRetry}
             />
             <button type="button" className="live-detail-page__back-to-list" onClick={handleBack}>
-              {fromTimeline || fromSongDetail ? '前のページに戻る' : 'ライブ一覧に戻る'}
+              {returnToPrevious ? '前のページに戻る' : 'ライブ一覧に戻る'}
             </button>
           </div>
         </main>

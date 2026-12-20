@@ -1,0 +1,577 @@
+/**
+ * AttendanceLiveSelector / AttendanceTourGroup / AttendanceLiveOption スタイル
+ * 既存LiveList・LiveCardの見た目とDesign Systemトークンに揃える。
+ *
+ * Requirements: 13.1, 13.3, 13.5, 13.7, 13.9
+ */
+
+/* 親から高さを受け取り、絞り込みは固定・一覧だけをスクロールさせる */
+.attendance-selector {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* ========================================
+   検索・絞り込み（LiveListと同じコンパクト表示）
+   ======================================== */
+
+.attendance-selector__filters {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  padding-bottom: var(--spacing-sm);
+  border-bottom: var(--border-width-thin) solid var(--color-border);
+  min-width: 0;
+}
+
+.attendance-selector__search-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  min-width: 0;
+}
+
+.attendance-selector__search-wrapper {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.attendance-selector__search-icon {
+  position: absolute;
+  left: var(--spacing-xs);
+  width: 16px;
+  height: 16px;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.attendance-selector__search-input {
+  width: 100%;
+  min-width: 0;
+  padding: 6px var(--spacing-xs) 6px 32px;
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--border-radius-md);
+  background: var(--color-background);
+  color: var(--color-text);
+  font-size: 16px; /* 16px以上でiOSの自動ズームを防止 */
+  transition: all var(--transition-fast);
+}
+
+.attendance-selector__search-input::placeholder {
+  color: var(--color-text-disabled);
+  font-size: var(--font-size-xs);
+}
+
+.attendance-selector__result-count {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.attendance-selector__controls {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.attendance-selector__controls-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+
+.attendance-selector__control-icon {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+}
+
+.attendance-selector__select {
+  padding: 4px var(--spacing-xs);
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--border-radius-md);
+  background: var(--color-background-secondary);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.attendance-selector__select--sort {
+  min-width: 85px;
+}
+
+.attendance-selector__select--type {
+  min-width: 70px;
+}
+
+.attendance-selector__select--date {
+  min-width: 48px;
+  max-width: 90px;
+}
+
+/* 並び順・カテゴリと同じ行の右端に置く「選択を全解除」 */
+.attendance-selector__clear-selection {
+  flex-shrink: 0;
+  margin-left: auto;
+  min-height: 28px;
+  padding: 2px var(--spacing-sm);
+  border: var(--border-width-thin) solid var(--color-error);
+  border-radius: var(--border-radius-full);
+  background: var(--color-surface);
+  color: var(--color-error);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.attendance-selector__clear-selection:hover:not(:disabled) {
+  background: var(--color-error);
+  color: #fff;
+}
+.attendance-selector__clear-selection:focus-visible {
+  outline: var(--border-width-normal) solid var(--color-text);
+  outline-offset: 2px;
+}
+.attendance-selector__clear-icon-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  margin-left: auto;
+  padding: 0;
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--border-radius-md);
+  background: var(--color-background-secondary);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.attendance-selector__clear-icon-button:hover:not(:disabled) {
+  background: var(--color-surface-hover);
+  border-color: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.attendance-selector__clear-button {
+  min-height: 30px;
+  padding: 4px var(--spacing-sm);
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--border-radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.attendance-selector__clear-button:hover:not(:disabled) {
+  background: var(--color-surface-hover);
+  border-color: var(--color-primary-light);
+  color: var(--color-primary-dark);
+}
+
+/* ========================================
+   年単位の一括選択（横スクロールするチップ列）
+   ======================================== */
+.attendance-selector__year-bulk {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  min-width: 0;
+}
+.attendance-selector__year-bulk-label {
+  flex-shrink: 0;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+.attendance-selector__year-bulk-list {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  padding: 2px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+.attendance-selector__year-chip {
+  flex-shrink: 0;
+  min-height: 28px;
+  padding: 2px var(--spacing-sm);
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--border-radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.attendance-selector__year-chip:hover:not(:disabled) {
+  background: var(--color-surface-hover);
+  border-color: var(--color-primary);
+}
+.attendance-selector__year-chip--active {
+  border-color: var(--color-primary-dark);
+  background: var(--color-primary-dark);
+  color: var(--color-surface);
+}
+.attendance-selector__year-chip--active:hover:not(:disabled) {
+  border-color: var(--color-text);
+  background: var(--color-text);
+}
+.attendance-selector__year-chip:focus-visible {
+  outline: var(--border-width-normal) solid var(--color-text);
+  outline-offset: 2px;
+}
+/* ========================================
+   スクロール領域
+   ======================================== */
+
+.attendance-selector__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+/* ========================================
+   選択一覧
+   ======================================== */
+
+.attendance-selector__fieldset {
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+
+.attendance-selector__list,
+.attendance-tour-group__performances {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.attendance-selector__item,
+.attendance-tour-group__performance {
+  min-width: 0;
+}
+
+.attendance-selector__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-xl);
+  text-align: center;
+}
+
+.attendance-selector__empty-message {
+  margin: 0;
+  font-size: var(--font-size-md);
+  color: var(--color-text-secondary);
+}
+
+/* ========================================
+   1公演のcheckbox label
+   ======================================== */
+
+.attendance-option {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--color-surface);
+  border: var(--border-width-thin) solid var(--color-border-light);
+  border-radius: var(--border-radius-lg);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  min-width: 0;
+}
+
+.attendance-option:hover {
+  background: var(--color-surface-hover);
+  border-color: var(--color-primary-light);
+}
+
+.attendance-option--checked {
+  border-color: var(--color-primary);
+  background: var(--color-background-light);
+}
+
+.attendance-option--performance {
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--border-radius-md);
+}
+
+/* reset.cssでappearance: noneになるため、枠とチェックマークを自前で描画する */
+.attendance-option__checkbox {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  border: var(--border-width-normal) solid var(--color-text-secondary);
+  border-radius: var(--border-radius-sm);
+  background: var(--color-surface);
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.attendance-option__checkbox:checked {
+  border-color: var(--color-primary-dark);
+  background: var(--color-primary-dark);
+}
+
+.attendance-option__checkbox:checked::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  left: 5px;
+  width: 6px;
+  height: 11px;
+  border: solid var(--color-surface);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.attendance-option__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.attendance-option__header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs) var(--spacing-sm);
+  min-width: 0;
+}
+
+.attendance-option__type {
+  padding: 1px 6px;
+}
+
+.attendance-option__location {
+  padding: 2px 6px;
+  border-radius: var(--border-radius-sm);
+  background: var(--color-background-light);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.attendance-option__location--primary {
+  padding: 0;
+  background: none;
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.attendance-option__title {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+  line-height: var(--line-height-tight);
+  overflow-wrap: anywhere;
+}
+
+.attendance-option__venue {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.attendance-option__datetime {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+/* ========================================
+   ツアーgroup
+   ======================================== */
+
+.attendance-tour-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md) var(--spacing-md);
+  background: var(--color-surface);
+  border: var(--border-width-thin) solid var(--color-border-light);
+  border-radius: var(--border-radius-lg);
+  min-width: 0;
+}
+
+.attendance-tour-group__header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs) var(--spacing-sm);
+  min-width: 0;
+}
+
+.attendance-tour-group__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+  line-height: var(--line-height-tight);
+  overflow-wrap: anywhere;
+}
+
+.attendance-tour-group__count {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+/* ========================================
+   Focus Indicator（濃色2px outline、背景とのコントラスト3:1以上）
+   ======================================== */
+
+.attendance-selector__search-input:focus-visible,
+.attendance-selector__select:focus-visible,
+.attendance-selector__clear-button:focus-visible,
+.attendance-selector__filter-toggle:focus-visible,
+.attendance-option__checkbox:focus-visible {
+  outline: var(--border-width-normal) solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.attendance-option:has(.attendance-option__checkbox:focus-visible) {
+  border-color: var(--color-text);
+}
+
+/* ========================================
+   Focus Indicator（濃色2px outline、背景とのコントラスト3:1以上）
+   ======================================== */
+
+.attendance-selector__search-input:focus-visible,
+.attendance-selector__select:focus-visible,
+.attendance-selector__clear-button:focus-visible,
+.attendance-selector__clear-icon-button:focus-visible,
+.attendance-option__checkbox:focus-visible {
+  outline: var(--border-width-normal) solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.attendance-option:has(.attendance-option__checkbox:focus-visible) {
+  border-color: var(--color-text);
+}
+
+/* ========================================
+   無効状態
+   ======================================== */
+
+.attendance-selector :disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.attendance-selector__fieldset:disabled .attendance-option {
+  cursor: not-allowed;
+}
+
+/* ========================================
+   レスポンシブ
+   ======================================== */
+
+@media (max-width: 480px) {
+  .attendance-option {
+    padding: var(--spacing-sm);
+  }
+
+  .attendance-tour-group {
+    padding: var(--spacing-sm);
+  }
+
+  .attendance-option__title {
+    font-size: var(--font-size-sm);
+  }
+
+  .attendance-option__venue {
+    font-size: var(--font-size-xs);
+  }
+
+  .attendance-selector__controls {
+    gap: 2px;
+  }
+
+  .attendance-selector__control-icon {
+    width: 12px;
+    height: 12px;
+  }
+
+  .attendance-selector__select--sort,
+  .attendance-selector__select--type {
+    min-width: 70px;
+    padding: 3px 4px;
+    font-size: var(--font-size-xs);
+  }
+
+  .attendance-selector__select--date {
+    min-width: 38px;
+    max-width: 70px;
+    padding: 3px 2px;
+    font-size: 10px;
+  }
+
+  .attendance-selector__clear-selection {
+    min-height: 24px;
+    padding: 1px 6px;
+    font-size: 10px;
+  }
+  .attendance-selector__clear-icon-button {
+    width: 24px;
+    height: 24px;
+  }
+
+  .attendance-selector__clear-icon-button svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .attendance-selector__search-input,
+  .attendance-selector__select,
+  .attendance-selector__clear-button,
+  .attendance-selector__clear-icon-button,
+  .attendance-option,
+  .attendance-option__checkbox {
+    transition: none;
+  }
+}

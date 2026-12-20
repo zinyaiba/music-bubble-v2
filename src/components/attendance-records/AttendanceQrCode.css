@@ -1,0 +1,61 @@
+/**
+ * AttendanceQrCode スタイル
+ * 栗デザインのQR画像（縦横比 5:6）を表示幅に合わせて縮小する。
+ *
+ * Requirements: 9.5, 13.6, 13.8, 13.17
+ */
+
+.attendance-qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-sm);
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.attendance-qr__canvas {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  aspect-ratio: 5 / 6;
+  /* 栗の外側は透過。CSS filterで色を変えない */
+}
+
+.attendance-qr__canvas[hidden] {
+  display: none;
+}
+
+.attendance-qr__status,
+.attendance-qr__error-text {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+}
+
+.attendance-qr__error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-sm);
+  min-width: 0;
+  text-align: center;
+}
+
+.attendance-qr__retry {
+  min-height: 2.75rem;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--border-radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.attendance-qr__retry:focus-visible {
+  outline: var(--border-width-normal) solid var(--color-text);
+  outline-offset: 2px;
+}

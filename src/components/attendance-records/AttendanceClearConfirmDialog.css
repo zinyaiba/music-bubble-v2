@@ -1,0 +1,36 @@
+/**
+ * AttendanceClearConfirmDialog styles（枠・背景はAttendanceQrDialogと共通）
+ */
+.attendance-clear-dialog__text {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+  overflow-wrap: anywhere;
+}
+
+.attendance-clear-dialog__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-sm);
+}
+
+.attendance-clear-dialog__confirm {
+  min-height: 44px;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: var(--border-width-thin) solid var(--color-error);
+  border-radius: var(--border-radius-md);
+  background: var(--color-error);
+  color: #fff;
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+.attendance-clear-dialog__confirm:hover {
+  filter: brightness(0.92);
+}
+
+.attendance-clear-dialog__confirm:focus-visible {
+  outline: var(--border-width-normal) solid var(--color-text);
+  outline-offset: 2px;
+}

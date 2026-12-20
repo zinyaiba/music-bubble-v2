@@ -1,0 +1,249 @@
+.attendance-create-page,
+.attendance-create-page *,
+.attendance-create-page *::before,
+.attendance-create-page *::after {
+  box-sizing: border-box;
+}
+
+/*
+ * 画面高さに固定し、絞り込み・操作バーは常に表示したまま一覧だけをスクロールさせる
+ * （楽曲一覧・ライブ一覧と同じ構成）。
+ */
+.attendance-create-page {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--color-background);
+  color: var(--color-text);
+}
+
+.attendance-create-page__main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding-top: calc(var(--header-height) + var(--spacing-sm));
+  padding-right: calc(var(--spacing-md) + var(--safe-area-right));
+  padding-bottom: calc(var(--navigation-height) + var(--safe-area-bottom));
+  padding-left: calc(var(--spacing-md) + var(--safe-area-left));
+}
+
+.attendance-create-page__content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 800px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0 auto;
+}
+
+.attendance-create-page__load-error,
+.attendance-create-page__unavailable {
+  flex: none;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-sm);
+  padding: var(--spacing-sm);
+  border: var(--border-width-thin) solid var(--color-error);
+  border-radius: var(--border-radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.attendance-create-page__unavailable {
+  border-color: var(--color-border);
+}
+
+.attendance-create-page__load-error p,
+.attendance-create-page__unavailable p {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+  overflow-wrap: anywhere;
+}
+
+.attendance-create-page__form {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  gap: var(--spacing-sm);
+}
+
+.attendance-create-page__section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--spacing-md);
+  border: var(--border-width-thin) solid var(--color-border-light);
+  border-radius: var(--border-radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.attendance-create-page__loading {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.attendance-create-page__error {
+  margin: 0;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border: var(--border-width-thin) solid var(--color-error);
+  border-radius: var(--border-radius-md);
+  background: var(--color-surface);
+  color: var(--color-error);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+/* QRコード作成上限を超えたときの案内 */
+.attendance-create-page__note {
+  margin: 0;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--border-radius-md);
+  background: var(--color-background-light);
+  color: var(--color-text);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
+  overflow-wrap: anywhere;
+}
+/* Attendance_Create_Action_Bar: 一覧の下に置き、件数とボタンを1行に並べる */
+.attendance-create-page__action-bar {
+  flex: none;
+  width: 100%;
+  min-width: 0;
+  padding-bottom: var(--spacing-sm);
+}
+
+.attendance-create-page__action-bar-inner {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: var(--spacing-xs);
+}
+
+.attendance-create-page__action-bar-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+}
+
+.attendance-create-page__selected-count {
+  min-width: 0;
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-normal);
+  white-space: nowrap;
+}
+
+.attendance-create-page__actions {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--spacing-xs);
+}
+
+.attendance-create-page__button {
+  display: inline-flex;
+  max-width: 100%;
+  min-height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-xs) var(--spacing-md);
+  border-radius: var(--border-radius-lg);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-normal);
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.attendance-create-page__button--secondary {
+  border: var(--border-width-thin) solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.attendance-create-page__button--secondary:hover {
+  border-color: var(--color-primary-dark);
+  background: var(--color-surface-hover);
+}
+
+.attendance-create-page__button--primary {
+  border: var(--border-width-thin) solid var(--color-primary-dark);
+  background: var(--color-primary-dark);
+  color: var(--color-surface);
+  font-weight: var(--font-weight-bold);
+}
+
+.attendance-create-page__button--primary:hover:not(:disabled) {
+  background: var(--color-text);
+  box-shadow: var(--shadow-md);
+}
+
+.attendance-create-page__button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.attendance-create-page__button:focus-visible {
+  outline: var(--border-width-normal) solid var(--color-text);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  .attendance-create-page__main {
+    padding-right: calc(var(--spacing-sm) + var(--safe-area-right));
+    padding-left: calc(var(--spacing-sm) + var(--safe-area-left));
+  }
+
+  .attendance-create-page__section {
+    padding: var(--spacing-sm);
+  }
+
+  .attendance-create-page__load-error,
+  .attendance-create-page__unavailable {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 360px) {
+  .attendance-create-page__button {
+    padding-inline: var(--spacing-sm);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .attendance-create-page__button {
+    transition: none;
+  }
+}

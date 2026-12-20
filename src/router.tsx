@@ -27,6 +27,8 @@ import { InfoPage } from './pages/InfoPage'
 import { TimelinePage } from './pages/TimelinePage'
 import { SetlistBingoCreatePage } from './pages/SetlistBingoCreatePage'
 import { SetlistBingoPreviewPage } from './pages/SetlistBingoPreviewPage'
+import { AttendanceRecordCreatePage } from './pages/AttendanceRecordCreatePage'
+import { AttendanceRecordViewPage } from './pages/AttendanceRecordViewPage'
 
 /**
  * プレースホルダーページ（後のフェーズで実装）
@@ -148,6 +150,18 @@ export const router = createBrowserRouter(
         {
           path: 'setlist-bingo/preview',
           element: <SetlistBingoPreviewPage />,
+        },
+        {
+          // 参戦記録の作成・編集。route stateは編集時の補助入力のみ
+          // Requirements: 1.3, 6.1, 7.2, 7.11
+          path: 'attendance-records/new',
+          element: <AttendanceRecordCreatePage />,
+        },
+        {
+          // 参戦記録の参照。?a= queryが唯一の権威入力で、route stateは直前作成時の補助入力のみ
+          // Requirements: 4.8, 5.5, 12.6
+          path: 'attendance-records/view',
+          element: <AttendanceRecordViewPage />,
         },
         {
           path: '*',

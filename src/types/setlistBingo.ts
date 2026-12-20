@@ -112,6 +112,4 @@ export interface ValidationIssue {
   path: ValidationIssuePath
 }
 
-export type ValidationResult<T> =
-  | { ok: true; value: T }
-  | { ok: false; issues: ValidationIssue[] }
+export type ValidationResult<T> = { ok: true; value: T } | { ok: false; issues: ValidationIssue[] }

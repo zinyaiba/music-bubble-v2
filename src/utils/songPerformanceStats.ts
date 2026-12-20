@@ -1,4 +1,5 @@
 import type { Live, Song } from '../types'
+import { isSameSongForCount } from './songAliases'
 
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000
 
@@ -31,11 +32,7 @@ function differenceInCalendarDays(later: Date, earlier: Date): number {
 /** 年月日を検証し、ローカル日時として生成する。 */
 function createValidLocalDate(year: number, month: number, day: number): Date | null {
   const date = new Date(year, month - 1, day)
-  if (
-    date.getFullYear() !== year ||
-    date.getMonth() !== month - 1 ||
-    date.getDate() !== day
-  ) {
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
     return null
   }
   return date
@@ -66,6 +63,7 @@ function getReleaseDate(song: Song): Date | null {
 
 /**
  * セットリストの楽曲名を完全一致で照合し、過去から当日までの歌唱実績を算出する。
+ * `songAliases`で同じ曲としてまとめた楽曲名（例: Rumbling hearts と far afield ver.）は合算する。
  */
 export function calculateSongPerformanceStats(
   song: Song,
@@ -90,7 +88,7 @@ export function calculateSongPerformanceStats(
     if (Number.isNaN(date.getTime()) || toCalendarDayNumber(date) > currentDay) continue
 
     const matchCount = live.setlist.reduce(
-      (count, item) => count + (item.songTitle === song.title ? 1 : 0),
+      (count, item) => count + (isSameSongForCount(item.songTitle, song.title) ? 1 : 0),
       0
     )
     if (matchCount > 0) {

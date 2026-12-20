@@ -209,4 +209,41 @@ describe('LiveDetailPage existing behavior regression', () => {
     click(second.container.querySelector<HTMLButtonElement>('.header-back-button')!)
     expect(getRouteCapture(second.container)).toEqual({ pathname: '/lives', state: null })
   })
+
+  it.each([
+    ['ヘッダー', '.header-back-button'],
+    ['浮動', '.live-detail-page__floating-back'],
+  ])('参戦記録から開いた場合は%s戻るボタンで参戦記録ページへ戻る', async (_label, selector) => {
+    vi.mocked(liveService.getLiveById).mockResolvedValue(validLive)
+    const viewPath = '/attendance-records/view?a=encoded'
+    const router = createMemoryRouter(
+      [
+        { path: '/lives/:liveId', element: <LiveDetailPage /> },
+        { path: '*', element: <RouteCapture /> },
+      ],
+      {
+        initialEntries: [
+          viewPath,
+          {
+            pathname: `/lives/${encodeURIComponent(validLive.id)}`,
+            state: { fromAttendanceRecord: true },
+          },
+        ],
+        initialIndex: 1,
+      }
+    )
+    const container = document.createElement('div')
+    document.body.append(container)
+    const root = createRoot(container)
+    mountedPages.push({ container, root, router })
+    act(() => root.render(<RouterProvider router={router} />))
+    await flushAsyncUpdates()
+
+    await act(async () => {
+      container.querySelector<HTMLButtonElement>(selector)!.click()
+      await Promise.resolve()
+    })
+    expect(router.state.location.pathname).toBe('/attendance-records/view')
+    expect(router.state.location.search).toBe('?a=encoded')
+  })
 })

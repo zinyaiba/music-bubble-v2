@@ -23,7 +23,11 @@ import { Navigation } from '../components/common/Navigation'
 import { LoadingSpinner } from '../components/common/LoadingSpinner'
 import { ErrorMessage } from '../components/common/ErrorMessage'
 import { LiveList } from '../components/live/LiveList'
+import { trackAttendanceAction } from '../services/attendanceRecords/attendanceAnalytics'
 import './LiveListPage.css'
+
+const ATTENDANCE_CREATE_LABEL = '参戦記録を作成'
+const ATTENDANCE_UNAVAILABLE_MESSAGE = '参戦記録を作成できるライブがありません'
 
 /**
  * LiveListPage コンポーネント
@@ -36,6 +40,7 @@ export function LiveListPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [scrollPosition, setScrollPosition] = useState<number>(0)
+  const [attendanceAnnouncement, setAttendanceAnnouncement] = useState('')
 
   // URLから検索状態を復元、なければlocalStorageから復元
   const getInitialState = () => {
@@ -234,6 +239,18 @@ export function LiveListPage() {
     navigate('/lives/new')
   }, [navigate])
 
+  // 参戦記録作成ページへ遷移（New Create: route stateなし）
+  // Liveが0件の場合は遷移せず、aria-live領域で通知する
+  const handleStartAttendanceRecord = useCallback(() => {
+    if (lives.length === 0) {
+      setAttendanceAnnouncement(ATTENDANCE_UNAVAILABLE_MESSAGE)
+      return
+    }
+    setAttendanceAnnouncement('')
+    trackAttendanceAction('start_create', 0)
+    navigate('/attendance-records/new')
+  }, [lives.length, navigate])
+
   // ナビゲーション
   const handleNavigate = useCallback(
     (path: string) => {
@@ -266,6 +283,11 @@ export function LiveListPage() {
             <ErrorMessage message={error} type="error" onRetry={handleRetry} />
           </div>
         )}
+
+        {/* 参戦記録作成入口の通知領域（常時DOMに置き、内容変更で通知する） */}
+        <p className="live-list-page__attendance-status" role="status" aria-live="polite">
+          {attendanceAnnouncement}
+        </p>
 
         {/* ライブリスト */}
         <div className="live-list-page__content">
@@ -312,27 +334,86 @@ export function LiveListPage() {
           )}
         </div>
 
-        {/* 新規追加ボタン */}
-        <button
-          type="button"
-          className="live-list-page__add-button"
-          onClick={handleAddLive}
-          aria-label="新規ライブを追加"
-        >
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+        {/* ライブ関連のフローティングアクション */}
+        <div className="live-list-page__floating-actions">
+          {/* 参戦記録作成入口（アイコンのみ） */}
+          <button
+            type="button"
+            className="live-list-page__attendance-button"
+            onClick={handleStartAttendanceRecord}
+            aria-label={ATTENDANCE_CREATE_LABEL}
+            title={ATTENDANCE_CREATE_LABEL}
           >
-            <line x1="12" y1="5" x2="12" y2="19" />
-            <line x1="5" y1="12" x2="19" y2="12" />
-          </svg>
-        </button>
+            {/* ペンライトを掲げて応援する人のアイコン（ペンライトは中抜きで腕と区別する） */}
+            <svg
+              className="live-list-page__attendance-icon"
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              {/* 頭と体 */}
+              <circle cx="7.5" cy="10" r="3.2" fill="currentColor" />
+              <path d="M1.5 22.5a6 6.4 0 0 1 12 0Z" fill="currentColor" />
+              {/* 腕 */}
+              <path
+                d="M12 17 15.2 11.6"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.6"
+                strokeLinecap="round"
+              />
+              {/* ペンライト（外枠＋中抜き） */}
+              <path
+                d="M15.6 10.9 19 5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="4.2"
+                strokeLinecap="round"
+              />
+              <path
+                className="live-list-page__attendance-icon-hole"
+                d="M16.1 10 18.5 5.8"
+                fill="none"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+              />
+              {/* 光 */}
+              <path
+                d="M19.4 1.6 19.6 0.4M22.3 3 23.4 2.3M22.6 6.2 23.8 6.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+              />
+            </svg>
+            <span className="live-list-page__attendance-label" aria-hidden="true">
+              参戦記録
+            </span>
+          </button>
+
+          {/* 新規追加ボタン */}
+          <button
+            type="button"
+            className="live-list-page__add-button"
+            onClick={handleAddLive}
+            aria-label="新規ライブを追加"
+          >
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+          </button>
+        </div>
       </main>
 
       <Navigation currentPath="/lives" onNavigate={handleNavigate} />

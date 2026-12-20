@@ -14,7 +14,13 @@ vi.mock('react-router-dom', () => ({
   useSearchParams: () => [new URLSearchParams('q='), vi.fn()],
 }))
 vi.mock('../hooks', () => ({
-  useDataFetch: () => ({ songs: [], isLoading: false, error: null, isOffline: false, retry: vi.fn() }),
+  useDataFetch: () => ({
+    songs: [],
+    isLoading: false,
+    error: null,
+    isOffline: false,
+    retry: vi.fn(),
+  }),
 }))
 vi.mock('../services/analyticsService', () => ({
   AnalyticsEvents: { ページ閲覧_曲一覧: 'ページ閲覧_曲一覧', 曲_新規作成: '曲_新規作成' },
@@ -68,7 +74,7 @@ describe('SongListPage karaoke entry FAB', () => {
     })
 
     const button = container.querySelector<HTMLButtonElement>(
-      'button[aria-label="カラオケ歌唱一覧を開く"]',
+      'button[aria-label="カラオケ歌唱一覧を開く"]'
     )
     expect(button?.className).toBe('song-list-page__karaoke-button')
     expect(button?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
