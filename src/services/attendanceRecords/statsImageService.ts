@@ -1,9 +1,9 @@
 /**
- * 参戦記録のまとめ（曲ランキング・レア曲・参戦地域の地図）と、参戦したライブ名の一覧を
- * X投稿向けのPNG画像にする。
+ * 参戦記録のまとめをX投稿向けのPNG画像3枚にする。
+ *   1枚目: 聴いた曲ランキングとレア曲 / 2枚目: 参戦した地域の地図 / 3枚目: 参戦したライブ一覧
  *
- * - Xのタイムラインで切り取られずに全体が表示される16:9（1600×900px）の横長で描く。
- *   左に曲ランキングとレア曲、右に参戦地域の地図を並べる。
+ * - Xで小さく表示されないよう、1枚ごとの内容を絞って大きく描く（論理サイズで組み、拡大して出力）。
+ * - ライブ一覧は1列に収まる件数なら1列にして、幅と高さを内容に合わせて縮める。
  * - 画面のHTMLを写すのではなく、集計結果からCanvasに直接描く。外部画像・フォント・
  *   通信は使わず、端末内だけで生成する。
  * - 失敗は内容を含まない固定のエラーに変換する。
@@ -21,12 +21,6 @@ import {
   PREFECTURE_SHADE_LEVELS,
   PREFECTURE_TILES,
 } from '../../utils/japanPrefectures'
-
-/** X投稿向けの画像サイズ（16:9） */
-export const ATTENDANCE_STATS_IMAGE_WIDTH = 1600 as const
-export const ATTENDANCE_STATS_IMAGE_HEIGHT = 900 as const
-export const ATTENDANCE_STATS_FILENAME = 'live-attendance-summary.png' as const
-export const ATTENDANCE_LIVE_LIST_FILENAME = 'live-attendance-list.png' as const
 
 export type AttendanceStatsImageErrorCode = 'canvas_unavailable' | 'png_blob_failed'
 
@@ -86,20 +80,13 @@ function font(size: number, weight: 'normal' | 'bold' = 'bold'): string {
 }
 
 // ============================================
-// Layout（1600×900）
+// Layout（論理サイズで組み、描画時に拡大する）
 // ============================================
 
-const W = ATTENDANCE_STATS_IMAGE_WIDTH
-const H = ATTENDANCE_STATS_IMAGE_HEIGHT
 const PAD = 48
 const GAP = 28
 const HEADER_H = 96
 const FOOTER_H = 44
-const CONTENT_TOP = HEADER_H
-const CONTENT_H = H - HEADER_H - FOOTER_H
-const LEFT_W = 760
-const RIGHT_X = PAD + LEFT_W + GAP
-const RIGHT_W = W - PAD - RIGHT_X
 const CARD_PAD = 28
 const HEADING_H = 48
 const NOTE_H = 26
@@ -385,53 +372,84 @@ function overseasText(stats: AttendanceStats): string {
     .join('、')
 }
 
-/** まとめ画像（1600×900）をcanvasに描く */
-export function drawAttendanceStatsImage(
+/**
+ * 背景・タイトル・「参戦ライブ N件」・フッターを描き、論理サイズ``w×h``を``scale``倍した
+ * canvasを用意する。以降の描画は論理座標で行う。
+ */
+function prepareCanvas(
   canvas: HTMLCanvasElement,
-  { stats, liveCount }: AttendanceStatsImageInput
-): void {
-  canvas.width = W
-  canvas.height = H
+  w: number,
+  h: number,
+  scale: number,
+  title: string,
+  liveCount: number
+): CanvasRenderingContext2D {
+  canvas.width = Math.round(w * scale)
+  canvas.height = Math.round(h * scale)
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new AttendanceStatsImageError('canvas_unavailable')
+  ctx.setTransform(scale, 0, 0, scale, 0, 0)
 
-  // 背景（ピンク→パープル）
   ctx.fillStyle = C.background
-  ctx.fillRect(0, 0, W, H)
-  const bg = ctx.createLinearGradient(0, 0, W, H)
+  ctx.fillRect(0, 0, w, h)
+  const bg = ctx.createLinearGradient(0, 0, w, h)
   bg.addColorStop(0, C.primaryAlpha)
   bg.addColorStop(1, C.secondaryAlpha)
   ctx.fillStyle = bg
-  ctx.fillRect(0, 0, W, H)
+  ctx.fillRect(0, 0, w, h)
 
-  // タイトル
   ctx.textAlign = 'left'
   ctx.textBaseline = 'middle'
-  ctx.font = font(46)
-  ctx.fillStyle = gradient(ctx, PAD, 0, 420, 0, C.primaryDark, C.secondaryDark)
-  ctx.fillText('参戦記録のまとめ', PAD, HEADER_H / 2 + 4)
-  ctx.font = font(28, 'normal')
+  ctx.font = font(44)
+  ctx.fillStyle = C.primaryDark
+  ctx.fillText(fitText(ctx, title, w - PAD * 2 - 240), PAD, HEADER_H / 2 + 4)
+  ctx.font = font(26, 'normal')
   ctx.fillStyle = C.textSecondary
   ctx.textAlign = 'right'
-  ctx.fillText(`参戦ライブ ${liveCount}件`, W - PAD, HEADER_H / 2 + 4)
+  ctx.fillText(`参戦ライブ ${liveCount}件`, w - PAD, HEADER_H / 2 + 4)
 
-  // ---- 左: 曲ランキング + レア曲 ----
-  const hasRare = stats.leastSongs.length > 0
-  const topRows = Math.max(stats.topSongs.length, 1)
-  const topH = CARD_PAD * 2 + HEADING_H + NOTE_H + topRows * ROW_H
-  const topBox: Box = {
-    x: PAD,
-    y: CONTENT_TOP,
-    w: LEFT_W,
-    h: hasRare ? topH : CONTENT_H,
-  }
-  drawCard(ctx, topBox, 'pink')
-  drawHeading(ctx, 'あなたがライブで聴いた曲ランキング', topBox)
-  ctx.font = font(20, 'normal')
+  ctx.font = font(22)
   ctx.fillStyle = C.textMuted
+  ctx.fillText('マロバブ', w - PAD, h - FOOTER_H / 2)
+  return ctx
+}
+
+function drawNote(ctx: CanvasRenderingContext2D, text: string, box: Box, color: string): void {
+  ctx.font = font(20, 'normal')
+  ctx.fillStyle = color
   ctx.textAlign = 'left'
   ctx.textBaseline = 'middle'
-  ctx.fillText(ATTENDANCE_TOP_SONGS_NOTE, topBox.x + CARD_PAD, topBox.y + CARD_PAD + HEADING_H + 6)
+  ctx.fillText(
+    fitText(ctx, text, box.w - CARD_PAD * 2),
+    box.x + CARD_PAD,
+    box.y + CARD_PAD + HEADING_H + 6
+  )
+}
+
+// ============================================
+// 1枚目: 聴いた曲ランキング + レア曲
+// ============================================
+
+const SONGS_W = 900
+const SONGS_SCALE = 1.5
+
+/** 1枚目（曲ランキングとレア曲）をcanvasに描く */
+export function drawAttendanceSongsImage(
+  canvas: HTMLCanvasElement,
+  { stats, liveCount }: AttendanceStatsImageInput
+): void {
+  const cardW = SONGS_W - PAD * 2
+  const topRows = Math.max(stats.topSongs.length, 1)
+  const topH = CARD_PAD * 2 + HEADING_H + NOTE_H + topRows * ROW_H
+  const hasRare = stats.leastSongs.length > 0
+  const rareH = hasRare ? CARD_PAD * 2 + HEADING_H + NOTE_H + stats.leastSongs.length * ROW_H : 0
+  const h = HEADER_H + topH + (hasRare ? GAP + rareH : 0) + GAP + FOOTER_H
+  const ctx = prepareCanvas(canvas, SONGS_W, h, SONGS_SCALE, '参戦記録のまとめ', liveCount)
+
+  const topBox: Box = { x: PAD, y: HEADER_H, w: cardW, h: topH }
+  drawCard(ctx, topBox, 'pink')
+  drawHeading(ctx, 'あなたがライブで聴いた曲ランキング', topBox)
+  drawNote(ctx, ATTENDANCE_TOP_SONGS_NOTE, topBox, C.textMuted)
   const topRowsY = topBox.y + CARD_PAD + HEADING_H + NOTE_H
   if (stats.topSongs.length > 0) {
     drawSongRows(ctx, stats.topSongs, topBox, topRowsY, 'rank')
@@ -445,67 +463,73 @@ export function drawAttendanceStatsImage(
   }
 
   if (hasRare) {
-    const rareBox: Box = {
-      x: PAD,
-      y: topBox.y + topBox.h + GAP,
-      w: LEFT_W,
-      h: CONTENT_H - topBox.h - GAP,
-    }
+    const rareBox: Box = { x: PAD, y: topBox.y + topH + GAP, w: cardW, h: rareH }
     drawCard(ctx, rareBox, 'purple')
     drawHeading(ctx, 'あなたがライブで聴いた中でレア曲', rareBox)
-    ctx.font = font(20, 'normal')
-    ctx.fillStyle = C.secondaryDark
-    ctx.textAlign = 'left'
-    ctx.textBaseline = 'middle'
-    ctx.fillText(
-      fitText(ctx, ATTENDANCE_RARE_SONGS_NOTE, rareBox.w - CARD_PAD * 2),
-      rareBox.x + CARD_PAD,
-      rareBox.y + CARD_PAD + HEADING_H + 6
-    )
+    drawNote(ctx, ATTENDANCE_RARE_SONGS_NOTE, rareBox, C.secondaryDark)
     drawSongRows(ctx, stats.leastSongs, rareBox, rareBox.y + CARD_PAD + HEADING_H + NOTE_H, 'rare')
   }
-
-  // ---- 右: 参戦した地域 ----
-  const mapBox: Box = { x: RIGHT_X, y: CONTENT_TOP, w: RIGHT_W, h: CONTENT_H }
-  drawCard(ctx, mapBox, 'plain')
-  drawHeading(ctx, 'あなたが参戦した地域', mapBox)
-  const mapTop = mapBox.y + CARD_PAD + HEADING_H + 8
-  if (stats.regions.length > 0) {
-    ctx.font = font(24, 'normal')
-    const overseas = overseasText(stats)
-    const overseasLines = overseas
-      ? wrapText(ctx, `海外・その他：${overseas}`, mapBox.w - CARD_PAD * 2, MAX_OVERSEAS_LINES)
-      : []
-    const mapAvailableH =
-      mapBox.y + mapBox.h - CARD_PAD - mapTop - LEGEND_H - overseasLines.length * OVERSEAS_LINE_H
-    const mapH = drawMap(ctx, stats, mapBox, mapTop, mapAvailableH)
-    const legendY = mapTop + mapH + LEGEND_H / 2
-    drawLegend(ctx, mapBox, legendY)
-    ctx.font = font(24, 'normal')
-    ctx.fillStyle = C.text
-    ctx.textAlign = 'left'
-    ctx.textBaseline = 'middle'
-    overseasLines.forEach((line, index) => {
-      ctx.fillText(
-        line,
-        mapBox.x + CARD_PAD,
-        legendY + LEGEND_H / 2 + OVERSEAS_LINE_H * index + OVERSEAS_LINE_H / 2
-      )
-    })
-  } else {
-    drawEmpty(ctx, '公演地が登録されたライブがありません', mapBox, mapTop + ROW_H / 2)
-  }
-
-  // フッター
-  ctx.font = font(24)
-  ctx.fillStyle = C.textMuted
-  ctx.textAlign = 'right'
-  ctx.textBaseline = 'middle'
-  ctx.fillText('マロバブ', W - PAD, H - FOOTER_H / 2)
 }
 
 // ============================================
-// 参戦したライブ一覧の画像（1600×900）
+// 2枚目: 参戦した地域（地図）
+// ============================================
+
+const REGIONS_W = 900
+const REGIONS_SCALE = 1.4
+
+/** 2枚目（参戦した地域の地図）をcanvasに描く */
+export function drawAttendanceRegionsImage(
+  canvas: HTMLCanvasElement,
+  { stats, liveCount }: AttendanceStatsImageInput
+): void {
+  const cardW = REGIONS_W - PAD * 2
+  const innerW = cardW - CARD_PAD * 2
+  const tile = (innerW - MAP_GAP * (PREFECTURE_GRID_COLS - 1)) / PREFECTURE_GRID_COLS
+  const mapH = tile * PREFECTURE_GRID_ROWS + MAP_GAP * (PREFECTURE_GRID_ROWS - 1)
+
+  // 海外の行数は描く前に測る
+  const measure = document.createElement('canvas').getContext('2d')
+  let overseasLines: string[] = []
+  const overseas = overseasText(stats)
+  if (measure && overseas) {
+    measure.font = font(24, 'normal')
+    overseasLines = wrapText(measure, `海外・その他：${overseas}`, innerW, MAX_OVERSEAS_LINES)
+  }
+
+  const hasRegions = stats.regions.length > 0
+  const cardH = hasRegions
+    ? CARD_PAD * 2 + HEADING_H + 8 + mapH + LEGEND_H + overseasLines.length * OVERSEAS_LINE_H
+    : CARD_PAD * 2 + HEADING_H + ROW_H
+  const h = HEADER_H + cardH + GAP + FOOTER_H
+  const ctx = prepareCanvas(canvas, REGIONS_W, h, REGIONS_SCALE, '参戦記録のまとめ', liveCount)
+
+  const box: Box = { x: PAD, y: HEADER_H, w: cardW, h: cardH }
+  drawCard(ctx, box, 'plain')
+  drawHeading(ctx, 'あなたが参戦した地域', box)
+  const mapTop = box.y + CARD_PAD + HEADING_H + 8
+  if (!hasRegions) {
+    drawEmpty(ctx, '公演地が登録されたライブがありません', box, mapTop + ROW_H / 2)
+    return
+  }
+  const drawnH = drawMap(ctx, stats, box, mapTop, mapH)
+  const legendY = mapTop + drawnH + LEGEND_H / 2
+  drawLegend(ctx, box, legendY)
+  ctx.font = font(24, 'normal')
+  ctx.fillStyle = C.text
+  ctx.textAlign = 'left'
+  ctx.textBaseline = 'middle'
+  overseasLines.forEach((line, index) => {
+    ctx.fillText(
+      line,
+      box.x + CARD_PAD,
+      legendY + LEGEND_H / 2 + OVERSEAS_LINE_H * index + OVERSEAS_LINE_H / 2
+    )
+  })
+}
+
+// ============================================
+// 3枚目: 参戦したライブ一覧
 // ============================================
 
 export interface AttendanceLiveListImageInput {
@@ -519,9 +543,17 @@ interface LiveListLine {
   count: number
 }
 
-const LIST_COLUMNS = 2
 const LIST_LINE_H = 42
 const LIST_COLUMN_GAP = 40
+/** 2列表示のときのサイズ（論理） */
+const LIST_W = 1600
+const LIST_H = 900
+/** 1列の行数（2列表示はこの2倍まで） */
+const LIST_ROWS = Math.floor((LIST_H - HEADER_H - GAP - FOOTER_H - CARD_PAD * 2) / LIST_LINE_H)
+/** 1列表示の幅の範囲（論理） */
+const LIST_SINGLE_MIN_W = 640
+const LIST_SINGLE_MAX_W = 900
+const LIST_SINGLE_SCALE = 1.5
 
 /** 新しい順に並べ、同じ公演名はまとめる */
 function toLiveListLines(lives: AttendanceLiveListImageInput['lives']): LiveListLine[] {
@@ -540,117 +572,159 @@ function toLiveListLines(lives: AttendanceLiveListImageInput['lives']): LiveList
   return [...lines.values()]
 }
 
-/** 参戦したライブ名の一覧画像をcanvasに描く。入りきらない分は「ほかN件」にまとめる。 */
+function suffixOf(line: LiveListLine): string {
+  return line.count > 1 ? `（${line.count}公演）` : ''
+}
+
+function drawListLine(
+  ctx: CanvasRenderingContext2D,
+  line: LiveListLine,
+  index: number,
+  x: number,
+  y: number,
+  columnW: number
+): void {
+  ctx.textAlign = 'left'
+  ctx.textBaseline = 'middle'
+  ctx.fillStyle = index % 2 === 0 ? C.primary : C.secondary
+  ctx.beginPath()
+  ctx.arc(x + 7, y, 6, 0, Math.PI * 2)
+  ctx.fill()
+  const suffix = suffixOf(line)
+  ctx.font = font(22, 'normal')
+  const suffixW = suffix ? ctx.measureText(suffix).width : 0
+  ctx.font = font(26)
+  ctx.fillStyle = C.text
+  const titleX = x + 24
+  const title = fitText(ctx, line.title, columnW - 24 - suffixW - (suffix ? 6 : 0))
+  ctx.fillText(title, titleX, y + 1)
+  if (suffix) {
+    const titleW = ctx.measureText(title).width
+    ctx.font = font(22, 'normal')
+    ctx.fillStyle = C.textSecondary
+    ctx.fillText(suffix, titleX + titleW + 6, y + 2)
+  }
+}
+
+/**
+ * 参戦したライブ名の一覧画像をcanvasに描く。
+ * 1列に収まる件数なら1列にして、幅と高さを内容に合わせて縮める。
+ * 2列でも入りきらない分は「ほかN件」にまとめる。
+ */
 export function drawAttendanceLiveListImage(
   canvas: HTMLCanvasElement,
   { lives }: AttendanceLiveListImageInput
 ): void {
-  canvas.width = W
-  canvas.height = H
-  const ctx = canvas.getContext('2d')
-  if (!ctx) throw new AttendanceStatsImageError('canvas_unavailable')
-
-  ctx.fillStyle = C.background
-  ctx.fillRect(0, 0, W, H)
-  const bg = ctx.createLinearGradient(0, 0, W, H)
-  bg.addColorStop(0, C.primaryAlpha)
-  bg.addColorStop(1, C.secondaryAlpha)
-  ctx.fillStyle = bg
-  ctx.fillRect(0, 0, W, H)
-
-  // タイトル
-  ctx.textAlign = 'left'
-  ctx.textBaseline = 'middle'
-  ctx.font = font(46)
-  // グラデーションを使わず、シンプルなピンク一色で描く
-  ctx.fillStyle = C.primaryDark
-  ctx.fillText('参戦したライブ一覧', PAD, HEADER_H / 2 + 4)
-  ctx.font = font(28, 'normal')
-  ctx.fillStyle = C.textSecondary
-  ctx.textAlign = 'right'
-  ctx.fillText(`参戦ライブ ${lives.length}件`, W - PAD, HEADER_H / 2 + 4)
-
-  const box: Box = { x: PAD, y: CONTENT_TOP, w: W - PAD * 2, h: CONTENT_H }
-  drawCard(ctx, box, 'purple')
-
   const lines = toLiveListLines(lives)
-  const innerW = box.w - CARD_PAD * 2
-  const columnW = (innerW - LIST_COLUMN_GAP * (LIST_COLUMNS - 1)) / LIST_COLUMNS
-  const rows = Math.floor((box.h - CARD_PAD * 2) / LIST_LINE_H)
-  const capacity = rows * LIST_COLUMNS
+  const title = '参戦したライブ一覧'
+
+  if (lines.length <= LIST_ROWS) {
+    // 1列: いちばん長い行に合わせて幅を決める
+    const measure = document.createElement('canvas').getContext('2d')
+    let maxLineW = 0
+    if (measure) {
+      for (const line of lines) {
+        measure.font = font(26)
+        const titleW = measure.measureText(line.title).width
+        measure.font = font(22, 'normal')
+        const suffix = suffixOf(line)
+        maxLineW = Math.max(
+          maxLineW,
+          24 + titleW + (suffix ? 6 + measure.measureText(suffix).width : 0)
+        )
+      }
+    }
+    const w = Math.round(
+      Math.min(LIST_SINGLE_MAX_W, Math.max(LIST_SINGLE_MIN_W, maxLineW + CARD_PAD * 2 + PAD * 2))
+    )
+    const rows = Math.max(lines.length, 1)
+    const cardH = CARD_PAD * 2 + rows * LIST_LINE_H
+    const h = HEADER_H + cardH + GAP + FOOTER_H
+    const ctx = prepareCanvas(canvas, w, h, LIST_SINGLE_SCALE, title, lives.length)
+    const box: Box = { x: PAD, y: HEADER_H, w: w - PAD * 2, h: cardH }
+    drawCard(ctx, box, 'purple')
+    const columnW = box.w - CARD_PAD * 2
+    lines.forEach((line, index) => {
+      drawListLine(
+        ctx,
+        line,
+        index,
+        box.x + CARD_PAD,
+        box.y + CARD_PAD + index * LIST_LINE_H + LIST_LINE_H / 2,
+        columnW
+      )
+    })
+    return
+  }
+
+  // 2列
+  const ctx = prepareCanvas(canvas, LIST_W, LIST_H, 1, title, lives.length)
+  const box: Box = {
+    x: PAD,
+    y: HEADER_H,
+    w: LIST_W - PAD * 2,
+    h: CARD_PAD * 2 + LIST_ROWS * LIST_LINE_H,
+  }
+  drawCard(ctx, box, 'purple')
+  const columnW = (box.w - CARD_PAD * 2 - LIST_COLUMN_GAP) / 2
+  const capacity = LIST_ROWS * 2
   const overflow = lines.length > capacity
   const shown = overflow ? lines.slice(0, capacity - 1) : lines
   // 省略した分は、まとめた公演名ではなくライブの件数で数える
   const hiddenLiveCount = overflow
     ? lines.slice(capacity - 1).reduce((sum, line) => sum + line.count, 0)
     : 0
-
-  const cellPosition = (index: number) => {
-    const column = Math.floor(index / rows)
-    const row = index % rows
-    return {
-      x: box.x + CARD_PAD + column * (columnW + LIST_COLUMN_GAP),
-      y: box.y + CARD_PAD + row * LIST_LINE_H + LIST_LINE_H / 2,
-    }
-  }
-
-  ctx.textAlign = 'left'
-  ctx.textBaseline = 'middle'
-  shown.forEach((line, index) => {
-    const { x, y } = cellPosition(index)
-    ctx.fillStyle = index % 2 === 0 ? C.primary : C.secondary
-    ctx.beginPath()
-    ctx.arc(x + 7, y, 6, 0, Math.PI * 2)
-    ctx.fill()
-    const suffix = line.count > 1 ? `（${line.count}公演）` : ''
-    ctx.font = font(22, 'normal')
-    const suffixW = suffix ? ctx.measureText(suffix).width : 0
-    ctx.font = font(26)
-    ctx.fillStyle = C.text
-    const titleX = x + 24
-    const title = fitText(ctx, line.title, columnW - 24 - suffixW - (suffix ? 6 : 0))
-    ctx.fillText(title, titleX, y + 1)
-    if (suffix) {
-      const titleW = ctx.measureText(title).width
-      ctx.font = font(22, 'normal')
-      ctx.fillStyle = C.textSecondary
-      ctx.fillText(suffix, titleX + titleW + 6, y + 2)
-    }
+  const cell = (index: number) => ({
+    x: box.x + CARD_PAD + Math.floor(index / LIST_ROWS) * (columnW + LIST_COLUMN_GAP),
+    y: box.y + CARD_PAD + (index % LIST_ROWS) * LIST_LINE_H + LIST_LINE_H / 2,
   })
-
+  shown.forEach((line, index) => {
+    const { x, y } = cell(index)
+    drawListLine(ctx, line, index, x, y, columnW)
+  })
   if (overflow) {
-    const { x, y } = cellPosition(capacity - 1)
+    const { x, y } = cell(capacity - 1)
     ctx.font = font(26)
     ctx.fillStyle = C.secondaryDark
+    ctx.textAlign = 'left'
+    ctx.textBaseline = 'middle'
     ctx.fillText(`ほか ${hiddenLiveCount}件のライブに参加`, x + 24, y + 1)
   }
-
-  ctx.font = font(24)
-  ctx.fillStyle = C.textMuted
-  ctx.textAlign = 'right'
-  ctx.textBaseline = 'middle'
-  ctx.fillText('マロバブ', W - PAD, H - FOOTER_H / 2)
 }
 
-/** canvasをPNGのFileにする */
+// ============================================
+// PNGファイル
+// ============================================
+
+export const ATTENDANCE_SONGS_FILENAME = 'live-attendance-songs.png' as const
+export const ATTENDANCE_REGIONS_FILENAME = 'live-attendance-regions.png' as const
+export const ATTENDANCE_LIVE_LIST_FILENAME = 'live-attendance-list.png' as const
+
 async function canvasToPngFile(canvas: HTMLCanvasElement, filename: string): Promise<File> {
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
   if (!blob || blob.type !== 'image/png') throw new AttendanceStatsImageError('png_blob_failed')
   return new File([blob], filename, { type: 'image/png' })
 }
 
-/** まとめ画像をPNGのFileとして作る */
-export function createAttendanceStatsImageFile(input: AttendanceStatsImageInput): Promise<File> {
+function drawToFile(draw: (canvas: HTMLCanvasElement) => void, filename: string): Promise<File> {
   const canvas = document.createElement('canvas')
-  drawAttendanceStatsImage(canvas, input)
-  return canvasToPngFile(canvas, ATTENDANCE_STATS_FILENAME)
+  draw(canvas)
+  return canvasToPngFile(canvas, filename)
 }
 
-/** ライブ一覧の画像をPNGのFileとして作る */
-export function createAttendanceLiveListImageFile(
-  input: AttendanceLiveListImageInput
-): Promise<File> {
-  const canvas = document.createElement('canvas')
-  drawAttendanceLiveListImage(canvas, input)
-  return canvasToPngFile(canvas, ATTENDANCE_LIVE_LIST_FILENAME)
+/**
+ * 保存する3枚（1: 曲ランキング・レア曲、2: 参戦した地域、3: 参戦したライブ一覧）を作る
+ */
+export function createAttendanceImageFiles(
+  stats: AttendanceStatsImageInput,
+  list: AttendanceLiveListImageInput
+): Promise<File[]> {
+  return Promise.all([
+    drawToFile((canvas) => drawAttendanceSongsImage(canvas, stats), ATTENDANCE_SONGS_FILENAME),
+    drawToFile((canvas) => drawAttendanceRegionsImage(canvas, stats), ATTENDANCE_REGIONS_FILENAME),
+    drawToFile(
+      (canvas) => drawAttendanceLiveListImage(canvas, list),
+      ATTENDANCE_LIVE_LIST_FILENAME
+    ),
+  ])
 }

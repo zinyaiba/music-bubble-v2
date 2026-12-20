@@ -50,10 +50,7 @@ import {
 } from '../services/attendanceRecords/qrPngService'
 import { ATTENDANCE_QR_LABEL_MAX_LENGTH } from '../services/attendanceRecords/qrCodeService'
 import { shareOrDownloadAttendanceImages } from '../services/attendanceRecords/imageShareService'
-import {
-  createAttendanceLiveListImageFile,
-  createAttendanceStatsImageFile,
-} from '../services/attendanceRecords/statsImageService'
+import { createAttendanceImageFiles } from '../services/attendanceRecords/statsImageService'
 import { openAttendanceXShare } from '../services/attendanceRecords/xShareService'
 import {
   ATTENDANCE_QR_ENABLED,
@@ -178,12 +175,9 @@ export function AttendanceRecordViewPage() {
     summarySavingRef.current = true
     setSummarySaveState('saving')
     // セトリ予想ビンゴの「画像で保存する」と同じ方式:
-    // まとめ画像とライブ一覧の画像の2枚を作り、共有メニューで渡す（使えない端末はダウンロード）
+    // 曲ランキング・地域・ライブ一覧の3枚を作り、共有メニューで渡す（使えない端末はダウンロード）
     const lives = loadedRecord.entries.map((entry) => entry.live)
-    Promise.all([
-      createAttendanceStatsImageFile({ stats, liveCount: loadedRecord.entries.length }),
-      createAttendanceLiveListImageFile({ lives }),
-    ])
+    createAttendanceImageFiles({ stats, liveCount: loadedRecord.entries.length }, { lives })
       .then((files) => shareOrDownloadAttendanceImages(files))
       .then(
         (result) => {
