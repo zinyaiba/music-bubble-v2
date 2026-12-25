@@ -1,0 +1,311 @@
+/**
+ * MyPage スタイル
+ */
+
+.my-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--color-background);
+}
+
+.my-page__main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  padding-top: calc(var(--header-height) + var(--spacing-md));
+  padding-bottom: calc(var(--navigation-height) + var(--safe-area-bottom) + var(--spacing-md));
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.my-page__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  padding: var(--spacing-lg);
+  background: var(--color-surface);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.my-page__card-title {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+}
+
+/* カード内の小見出しごとのまとまり（区切り線で分ける） */
+.my-page__subsection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  padding-top: var(--spacing-md);
+  border-top: var(--border-width-thin) solid var(--color-border-light);
+}
+
+.my-page__subsection-title {
+  margin: 0;
+  padding-left: var(--spacing-sm);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+  border-left: 3px solid var(--color-primary);
+}
+
+.my-page__description {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-text-secondary);
+}
+
+.my-page__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.my-page__label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+}
+
+.my-page__input-wrapper {
+  display: flex;
+  align-items: center;
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--border-radius-md);
+  background: #fff;
+  overflow: hidden;
+}
+
+.my-page__input-wrapper:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-alpha);
+}
+
+.my-page__input-prefix {
+  padding: 0 var(--spacing-xs) 0 var(--spacing-sm);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-md);
+}
+
+.my-page__input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--spacing-sm) var(--spacing-sm) var(--spacing-sm) 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: var(--font-family);
+  /* iOS の自動ズームを防ぐため16px以上 */
+  font-size: var(--font-size-md);
+  color: var(--color-text);
+}
+
+.my-page__error {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-error);
+}
+
+.my-page__message {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.my-page__actions {
+  display: flex;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-xs);
+}
+
+.my-page__save-button,
+.my-page__clear-button,
+.my-page__return-button {
+  padding: var(--spacing-sm) var(--spacing-lg);
+  font-family: var(--font-family);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  border-radius: var(--border-radius-md);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.my-page__save-button {
+  background: var(--color-primary);
+  color: #fff;
+  border: none;
+}
+
+.my-page__save-button:hover {
+  background: var(--color-primary-dark);
+}
+
+.my-page__clear-button {
+  background: transparent;
+  color: var(--color-error);
+  border: var(--border-width-thin) solid var(--color-error);
+}
+
+.my-page__clear-button:hover {
+  background: var(--color-error);
+  color: #fff;
+}
+
+.my-page__return-button {
+  align-self: flex-start;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: var(--border-width-thin) solid var(--color-border);
+}
+
+.my-page__return-button:hover {
+  background: var(--color-surface-hover);
+}
+
+.my-page__save-button:focus-visible,
+.my-page__clear-button:focus-visible,
+.my-page__return-button:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+/* 検索オプション */
+.my-page__option-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+}
+
+.my-page__fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+
+.my-page__fieldset legend {
+  padding: 0;
+  margin-bottom: var(--spacing-sm);
+}
+
+/* 前後日数のボタン型選択 */
+.my-page__segmented {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.my-page__segment {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+/* ネイティブのラジオはキーボード操作と読み上げのために残し、見た目だけ隠す */
+.my-page__segment-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.my-page__segment-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: var(--spacing-xs);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+  background: #fff;
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--border-radius-md);
+  white-space: nowrap;
+  transition: all var(--transition-fast);
+}
+
+.my-page__segment:hover .my-page__segment-label {
+  background: var(--color-surface-hover);
+}
+
+.my-page__segment-input:checked + .my-page__segment-label {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #fff;
+  font-weight: var(--font-weight-semibold);
+}
+
+.my-page__segment-input:focus-visible + .my-page__segment-label {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+@media (max-width: 360px) {
+  .my-page__segment-label {
+    font-size: var(--font-size-xs);
+  }
+}
+
+/* トグルスイッチ */
+.my-page__toggle {
+  position: relative;
+  flex-shrink: 0;
+  width: 48px;
+  height: 28px;
+  padding: 0;
+  background: var(--color-border);
+  border: none;
+  border-radius: var(--border-radius-full);
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.my-page__toggle[aria-checked='true'] {
+  background: var(--color-primary);
+}
+
+.my-page__toggle-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-fast);
+}
+
+.my-page__toggle[aria-checked='true'] .my-page__toggle-thumb {
+  transform: translateX(20px);
+}
+
+.my-page__toggle:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .my-page__toggle,
+  .my-page__toggle-thumb {
+    transition: none;
+  }
+}

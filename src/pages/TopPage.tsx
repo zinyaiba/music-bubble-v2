@@ -227,6 +227,32 @@ export function TopPage() {
     [navigate]
   )
 
+  // ヘッダー右上のマイページボタン
+  const myPageButton = (
+    <button
+      type="button"
+      className="top-page-mypage-button"
+      onClick={() => navigate('/mypage')}
+      aria-label="マイページ"
+    >
+      <svg
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+        <circle cx="12" cy="7" r="4" />
+      </svg>
+      <span className="top-page-mypage-label">マイページ</span>
+    </button>
+  )
+
   // ローディング中
   if (isLoading && songs.length === 0) {
     return (
@@ -236,6 +262,7 @@ export function TopPage() {
           subtitle="栗家族みんなでつくる楽曲情報サイト"
           subtitle2="楽曲の新たな魅力を発見・登録してみましょう"
           isTopPage
+          rightAction={myPageButton}
         />
         <main className="top-page-main">
           <LoadingSpinner size="large" message="楽曲データを読み込んでいます..." fullScreen />
@@ -252,6 +279,7 @@ export function TopPage() {
         subtitle="栗家族みんなでつくる楽曲情報サイト"
         subtitle2="楽曲の新たな魅力を発見・登録してみましょう"
         isTopPage
+        rightAction={myPageButton}
       />
 
       <main className="top-page-main">

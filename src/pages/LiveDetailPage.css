@@ -686,9 +686,10 @@
 }
 
 /* ライブの思い出投稿ボタン */
+/* 2列グリッド: 1行目「思い出を投稿」「コピー」、2行目「当時の投稿を確認」を1列目に揃える */
 .live-detail-page__share-section {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto auto;
   justify-content: center;
   gap: 6px;
   padding: 8px 12px;
@@ -744,4 +745,44 @@
 .live-detail-page__share-button:focus {
   outline: none;
   box-shadow: 0 0 0 2px var(--color-primary-alpha);
+}
+
+/* 2列が収まらない狭い画面では1列に並べる */
+@media (max-width: 400px) {
+  .live-detail-page__share-section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.live-detail-page__post-search-error {
+  grid-column: 1 / -1;
+  text-align: center;
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-error);
+}
+
+/* マイページ登録の案内ダイアログ */
+.live-detail-page__prompt-title {
+  margin: 0 0 var(--spacing-md) 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+
+.live-detail-page__prompt-confirm {
+  flex: 1;
+  padding: var(--spacing-sm) var(--spacing-md);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  border-radius: var(--border-radius-md);
+  background: var(--color-primary);
+  color: white;
+  border: none;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.live-detail-page__prompt-confirm:hover {
+  background: var(--color-primary-dark);
 }

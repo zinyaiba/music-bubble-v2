@@ -29,6 +29,7 @@ import { SetlistBingoCreatePage } from './pages/SetlistBingoCreatePage'
 import { SetlistBingoPreviewPage } from './pages/SetlistBingoPreviewPage'
 import { AttendanceRecordCreatePage } from './pages/AttendanceRecordCreatePage'
 import { AttendanceRecordViewPage } from './pages/AttendanceRecordViewPage'
+import { MyPage } from './pages/MyPage'
 
 /**
  * プレースホルダーページ（後のフェーズで実装）
@@ -162,6 +163,11 @@ export const router = createBrowserRouter(
           // Requirements: 4.8, 5.5, 12.6
           path: 'attendance-records/view',
           element: <AttendanceRecordViewPage />,
+        },
+        {
+          // 自分のXアカウントなど端末ローカルの設定
+          path: 'mypage',
+          element: <MyPage />,
         },
         {
           path: '*',

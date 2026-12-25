@@ -247,3 +247,74 @@ describe('LiveDetailPage existing behavior regression', () => {
     expect(router.state.location.search).toBe('?a=encoded')
   })
 })
+
+describe('LiveDetailPage ライブ当時の投稿を確認する', () => {
+  it('Xアカウント未登録の場合はマイページでの登録を促し、マイページへ遷移する', async () => {
+    const openSpy = vi.spyOn(window, 'open').mockReturnValue(null)
+    const { container } = mountPage()
+    await flushAsyncUpdates()
+
+    click(getButton(container, 'ライブ当時の投稿を確認する'))
+    expect(openSpy).not.toHaveBeenCalled()
+    expect(container.querySelector('[role="dialog"]')?.textContent).toContain(
+      'マイページで自分のXアカウント名を登録してください'
+    )
+
+    click(getButton(container, 'マイページで登録する'))
+    expect(getRouteCapture(container)).toEqual({
+      pathname: '/mypage',
+      state: {
+        returnTo: `/lives/${encodeURIComponent(validLive.id)}`,
+        returnLabel: 'ライブ詳細に戻る',
+      },
+    })
+  })
+
+  // validLive の開催日時 2026-08-10T18:00:00Z は日本時間で 2026-08-11 03:00
+  it('登録済みでオプション未設定の場合は前後1日・みな実さんありでXの検索ページを開く', async () => {
+    localStorage.setItem('myPageSettings', JSON.stringify({ xAccount: 'my_account' }))
+    const openSpy = vi.spyOn(window, 'open').mockReturnValue(null)
+    const { container } = mountPage()
+    await flushAsyncUpdates()
+
+    expect(container.textContent).not.toContain('検索対象')
+    click(getButton(container, 'ライブ当時の投稿を確認する'))
+
+    const url = new URL(openSpy.mock.calls[0][0] as string)
+    expect(url.origin + url.pathname).toBe('https://x.com/search')
+    expect(url.searchParams.get('q')).toBe(
+      '(from:my_account OR from:minamiracle6_6) since:2026-08-10_00:00:00_JST until:2026-08-12_23:59:59_JST'
+    )
+    expect(openSpy.mock.calls[0].slice(1)).toEqual(['_blank', 'noopener,noreferrer'])
+  })
+
+  it('マイページで設定した日数とみな実さん有無で検索する', async () => {
+    localStorage.setItem(
+      'myPageSettings',
+      JSON.stringify({ xAccount: 'my_account', postSearchDays: 4, includeMinamiPosts: false })
+    )
+    const openSpy = vi.spyOn(window, 'open').mockReturnValue(null)
+    const { container } = mountPage()
+    await flushAsyncUpdates()
+
+    click(getButton(container, 'ライブ当時の投稿を確認する'))
+
+    expect(new URL(openSpy.mock.calls[0][0] as string).searchParams.get('q')).toBe(
+      'from:my_account since:2026-08-07_00:00:00_JST until:2026-08-15_23:59:59_JST'
+    )
+  })
+
+  it('「ライブの思い出を投稿しよう」と同じ列（共有セクション内）に表示する', async () => {
+    const { container } = mountPage()
+    await flushAsyncUpdates()
+
+    const buttons = [
+      ...container.querySelectorAll<HTMLButtonElement>('.live-detail-page__share-section > button'),
+    ].map((button) => button.textContent?.trim())
+    expect(buttons).toEqual([
+      'ライブの思い出を投稿しよう',
+      '投稿内容をコピー',
+      'ライブ当時の投稿を確認する',
+    ])
+  })
+})
