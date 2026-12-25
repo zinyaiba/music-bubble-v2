@@ -1,6 +1,7 @@
 /**
- * 参戦記録のまとめをX投稿向けのPNG画像3枚にする。
+ * 参戦記録のまとめをX投稿向けのPNG画像4枚にする。
  *   1枚目: 聴いた曲ランキングとレア曲 / 2枚目: 参戦した地域の地図 / 3枚目: 参戦したライブ一覧
+ *   / 4枚目: 年別の参加回数の折れ線グラフ
  *
  * - Xで小さく表示されないよう、1枚ごとの内容を絞って大きく描く（論理サイズで組み、拡大して出力）。
  * - ライブ一覧は1列に収まる件数なら1列にして、幅と高さを内容に合わせて縮める。
@@ -11,6 +12,7 @@
 import {
   ATTENDANCE_RARE_SONGS_NOTE,
   ATTENDANCE_TOP_SONGS_NOTE,
+  getYearlyChartMax,
   type AttendanceSongCount,
   type AttendanceStats,
 } from '../../utils/attendanceStats'
@@ -693,12 +695,99 @@ export function drawAttendanceLiveListImage(
 }
 
 // ============================================
+// 4枚目: 年別の参加回数（折れ線グラフ）
+// ============================================
+
+const YEARLY_W = 1200
+const YEARLY_SCALE = 1.2
+const YEARLY_CHART_H = 520
+const YEARLY_MAX_X_LABELS = 12
+
+/** 4枚目（年別の参加回数の折れ線グラフ）をcanvasに描く */
+export function drawAttendanceYearlyImage(
+  canvas: HTMLCanvasElement,
+  { stats, liveCount }: AttendanceStatsImageInput
+): void {
+  const cardW = YEARLY_W - PAD * 2
+  const cardH = CARD_PAD * 2 + HEADING_H + YEARLY_CHART_H
+  const h = HEADER_H + cardH + GAP + FOOTER_H
+  const ctx = prepareCanvas(canvas, YEARLY_W, h, YEARLY_SCALE, '参戦記録のまとめ', liveCount)
+  const box: Box = { x: PAD, y: HEADER_H, w: cardW, h: cardH }
+  drawCard(ctx, box, 'plain')
+  drawHeading(ctx, '年別の参加回数', box)
+
+  const data = stats.yearlyCounts
+  const chartTop = box.y + CARD_PAD + HEADING_H
+  if (data.length === 0) {
+    drawEmpty(ctx, '開催日が登録されたライブがありません', box, chartTop + ROW_H / 2)
+    return
+  }
+
+  const left = box.x + CARD_PAD + 24
+  const right = box.x + box.w - CARD_PAD - 24
+  const top = chartTop + 36
+  const bottom = chartTop + YEARLY_CHART_H - 44
+  const max = getYearlyChartMax(Math.max(...data.map((item) => item.count)))
+  const n = data.length
+  const px = (index: number) =>
+    n === 1 ? (left + right) / 2 : left + ((right - left) * index) / (n - 1)
+  const py = (count: number) => bottom - ((bottom - top) * count) / max
+
+  // 基準線（縦軸の目盛り数字は出さない。各点の上に回数を表示する）
+  ctx.strokeStyle = C.borderLight
+  ctx.lineWidth = 2
+  ctx.beginPath()
+  ctx.moveTo(left, py(0))
+  ctx.lineTo(right, py(0))
+  ctx.stroke()
+
+  // 折れ線
+  ctx.strokeStyle = C.primaryDark
+  ctx.lineWidth = 5
+  ctx.lineJoin = 'round'
+  ctx.lineCap = 'round'
+  ctx.beginPath()
+  data.forEach((item, index) => {
+    if (index === 0) ctx.moveTo(px(index), py(item.count))
+    else ctx.lineTo(px(index), py(item.count))
+  })
+  ctx.stroke()
+
+  // 点・回数・年
+  const labelEvery = Math.ceil(n / YEARLY_MAX_X_LABELS)
+  data.forEach((item, index) => {
+    const x = px(index)
+    const y = py(item.count)
+    ctx.beginPath()
+    ctx.arc(x, y, 8, 0, Math.PI * 2)
+    ctx.fillStyle = '#ffffff'
+    ctx.fill()
+    ctx.lineWidth = 4
+    ctx.strokeStyle = C.primaryDark
+    ctx.stroke()
+
+    ctx.font = font(22)
+    ctx.fillStyle = C.text
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'bottom'
+    ctx.fillText(String(item.count), x, y - 14)
+
+    if (index % labelEvery === 0 || index === n - 1) {
+      ctx.font = font(20, 'normal')
+      ctx.fillStyle = C.textSecondary
+      ctx.textBaseline = 'top'
+      ctx.fillText(String(item.year), x, bottom + 14)
+    }
+  })
+}
+// ============================================
 // PNGファイル
 // ============================================
 
 export const ATTENDANCE_SONGS_FILENAME = 'live-attendance-songs.png' as const
 export const ATTENDANCE_REGIONS_FILENAME = 'live-attendance-regions.png' as const
 export const ATTENDANCE_LIVE_LIST_FILENAME = 'live-attendance-list.png' as const
+export const ATTENDANCE_YEARLY_FILENAME = 'live-attendance-yearly.png' as const
 
 async function canvasToPngFile(canvas: HTMLCanvasElement, filename: string): Promise<File> {
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
@@ -713,7 +802,8 @@ function drawToFile(draw: (canvas: HTMLCanvasElement) => void, filename: string)
 }
 
 /**
- * 保存する3枚（1: 曲ランキング・レア曲、2: 参戦した地域、3: 参戦したライブ一覧）を作る
+ * 保存する4枚（1: 曲ランキング・レア曲、2: 参戦した地域、3: 参戦したライブ一覧、
+ * 4: 年別の参加回数）を作る
  */
 export function createAttendanceImageFiles(
   stats: AttendanceStatsImageInput,
@@ -726,5 +816,6 @@ export function createAttendanceImageFiles(
       (canvas) => drawAttendanceLiveListImage(canvas, list),
       ATTENDANCE_LIVE_LIST_FILENAME
     ),
+    drawToFile((canvas) => drawAttendanceYearlyImage(canvas, stats), ATTENDANCE_YEARLY_FILENAME),
   ])
 }

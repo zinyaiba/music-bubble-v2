@@ -161,7 +161,9 @@ describe('AttendanceRecordViewPage', () => {
     expect(buttonByText(container, '新しく参戦記録を作成')).toBeUndefined()
     const status = container.querySelector('[role="status"][aria-live="polite"]')
     expect(status?.className).toBe('sr-only')
-    const buttonLabels = [...container.querySelectorAll('main button')].map((b) => b.textContent)
+    const buttonLabels = [
+      ...container.querySelectorAll('main button:not(.attendance-yearly__toggle)'),
+    ].map((b) => b.textContent)
     expect(buttonLabels).toEqual([
       '編集する',
       'URLをコピー（続きから編集が可能です）',

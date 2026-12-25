@@ -15,6 +15,7 @@ import {
   type AttendanceStats,
 } from '../../utils/attendanceStats'
 import { AttendancePrefectureMap } from './AttendancePrefectureMap'
+import { AttendanceYearlyChart } from './AttendanceYearlyChart'
 import './AttendanceStatsSummary.css'
 
 export interface AttendanceStatsSummaryProps {
@@ -57,7 +58,7 @@ export function AttendanceStatsSummary({
   onRetrySongs,
 }: AttendanceStatsSummaryProps) {
   if (record.entries.length === 0) return null
-  const { topSongs, leastSongs, regions } = stats
+  const { topSongs, leastSongs, regions, yearlyCounts, yearlyCountsAllYears } = stats
 
   return (
     <section className="attendance-stats" aria-label="参戦記録のまとめ">
@@ -98,6 +99,16 @@ export function AttendanceStatsSummary({
           <p className="attendance-stats__empty">公演地が登録されたライブがありません</p>
         )}
       </div>
+
+      {yearlyCounts.length > 0 && (
+        <div className="attendance-stats__block attendance-stats__block--yearly">
+          <h2 className="attendance-stats__heading">年別の参加回数</h2>
+          <AttendanceYearlyChart
+            yearlyCounts={yearlyCounts}
+            yearlyCountsAllYears={yearlyCountsAllYears}
+          />
+        </div>
+      )}
     </section>
   )
 }

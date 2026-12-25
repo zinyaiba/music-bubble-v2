@@ -175,7 +175,7 @@ export function AttendanceRecordViewPage() {
     summarySavingRef.current = true
     setSummarySaveState('saving')
     // セトリ予想ビンゴの「画像で保存する」と同じ方式:
-    // 曲ランキング・地域・ライブ一覧の3枚を作り、共有メニューで渡す（使えない端末はダウンロード）
+    // 曲ランキング・地域・ライブ一覧・年別グラフの4枚を作り、共有メニューで渡す（使えない端末はダウンロード）
     const lives = loadedRecord.entries.map((entry) => entry.live)
     createAttendanceImageFiles({ stats, liveCount: loadedRecord.entries.length }, { lives })
       .then((files) => shareOrDownloadAttendanceImages(files))

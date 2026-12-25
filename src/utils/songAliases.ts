@@ -5,6 +5,7 @@
  */
 const SONG_ALIAS_GROUPS: readonly (readonly string[])[] = [
   ['Rumbling hearts', 'Rumbling hearts 〜far afield ver.〜'],
+  ['マブラヴ', 'マブラヴ 〜オルタネイティヴ ver.'],
 ]
 
 const CANONICAL_TITLE = new Map<string, string>(

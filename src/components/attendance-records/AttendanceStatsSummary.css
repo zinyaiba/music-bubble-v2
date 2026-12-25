@@ -165,3 +165,9 @@
   outline: var(--border-width-normal) solid var(--color-text);
   outline-offset: 2px;
 }
+
+/* 年別の参加回数（地図と同じく装飾を抑えた白い枠） */
+.attendance-stats__block--yearly {
+  border: var(--border-width-thin) solid var(--color-border-light);
+  background: #fff;
+}

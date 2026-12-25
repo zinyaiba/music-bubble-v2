@@ -42,6 +42,28 @@ export interface AttendanceStats {
   regions: AttendanceRegionCount[]
   /** 最も多く参戦した地域（地域がなければnull） */
   topRegion: AttendanceRegionCount | null
+  /** 年別の参加回数（最初の年から最後の年まで、参加0回の年も含めて古い順） */
+  yearlyCounts: AttendanceYearCount[]
+  /**
+   * 全ライブの最初の年〜最後の年の回数と総数（参加していない年も0回として含む）。
+   * 総数を重ねて表示するときに使う。
+   */
+  yearlyCountsAllYears: AttendanceYearCount[]
+}
+
+export interface AttendanceYearCount {
+  year: number
+  /** その年に参加した回数 */
+  count: number
+  /** その年に開催されたイベントの総数（登録されている全ライブ。全ライブが未指定なら0） */
+  total: number
+}
+
+/** 年別グラフの目盛りの最大値（きりのいい数に切り上げる。画面と画像で共通） */
+export function getYearlyChartMax(max: number): number {
+  if (max <= 5) return Math.max(max, 1)
+  const step = max <= 20 ? 5 : max <= 50 ? 10 : 20
+  return Math.ceil(max / step) * step
 }
 
 const RANKING_SIZE = 3
@@ -121,6 +143,56 @@ function countSongs(
   return [...counts.entries()].map(([key, value]) => ({ key, ...value }))
 }
 
+/**
+ * 年別の参加回数。参加したライブの開催年で数え、間の年は0回として埋める。
+ * あわせて、その年に開催されたイベントの総数を全ライブから数える。
+ * 日時が読めないライブは数えない。
+ */
+function countByYear(lives: readonly Live[]): Map<number, number> {
+  const byYear = new Map<number, number>()
+  for (const live of lives) {
+    const time = new Date(live.dateTime).getTime()
+    if (!Number.isFinite(time)) continue
+    const year = new Date(time).getFullYear()
+    byYear.set(year, (byYear.get(year) ?? 0) + 1)
+  }
+  return byYear
+}
+
+/** ``first``〜``last``年の回数と総数を、参加0回の年も含めて古い順に並べる */
+function fillYears(
+  first: number,
+  last: number,
+  byYear: Map<number, number>,
+  totals: Map<number, number>
+): AttendanceYearCount[] {
+  const result: AttendanceYearCount[] = []
+  for (let year = first; year <= last; year++) {
+    result.push({ year, count: byYear.get(year) ?? 0, total: totals.get(year) ?? 0 })
+  }
+  return result
+}
+
+/**
+ * 年別の回数を2通り作る。
+ * - ``attended``: 最初に参加した年〜最後に参加した年
+ * - ``allYears``: 全ライブ（と参加したライブ）の最初の年〜最後の年。総数の表示用で、
+ *   参加していない年も0回として含む
+ */
+function countYears(
+  lives: readonly Live[],
+  allLives: readonly Live[]
+): { attended: AttendanceYearCount[]; allYears: AttendanceYearCount[] } {
+  const byYear = countByYear(lives)
+  const totals = countByYear(allLives)
+  if (byYear.size === 0) return { attended: [], allYears: [] }
+  const attendedYears = [...byYear.keys()]
+  const everyYear = [...attendedYears, ...totals.keys()]
+  return {
+    attended: fillYears(Math.min(...attendedYears), Math.max(...attendedYears), byYear, totals),
+    allYears: fillYears(Math.min(...everyYear), Math.max(...everyYear), byYear, totals),
+  }
+}
 function countRegions(lives: readonly Live[]): AttendanceRegionCount[] {
   const regions = new Map<string, { count: number; firstTime: number }>()
   for (const live of lives) {
@@ -180,5 +252,13 @@ export function buildAttendanceStats(
   const leastSongs = byLeast.filter((song) => !topKeys.has(song.key)).slice(0, RANKING_SIZE)
 
   const regions = countRegions(lives)
-  return { topSongs, leastSongs, regions, topRegion: regions[0] ?? null }
+  const years = countYears(lives, allLives)
+  return {
+    topSongs,
+    leastSongs,
+    regions,
+    topRegion: regions[0] ?? null,
+    yearlyCounts: years.attended,
+    yearlyCountsAllYears: years.allYears,
+  }
 }

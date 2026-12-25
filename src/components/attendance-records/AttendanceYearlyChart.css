@@ -1,0 +1,114 @@
+/**
+ * AttendanceYearlyChart スタイル（マロバブのピンク系トークン）
+ */
+.attendance-yearly {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  min-width: 0;
+}
+
+/* グラフ全体をタップできるボタンにする（見た目はグラフのまま） */
+.attendance-yearly__toggle {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  border-radius: var(--border-radius-md);
+  background: none;
+  cursor: pointer;
+}
+
+.attendance-yearly__toggle:disabled {
+  cursor: default;
+}
+
+.attendance-yearly__toggle:focus-visible {
+  outline: var(--border-width-normal) solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.attendance-yearly__chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.attendance-yearly__grid {
+  stroke: var(--color-border-light);
+  stroke-width: 2;
+}
+
+.attendance-yearly__axis {
+  fill: var(--color-text-secondary);
+  font-size: 22px;
+}
+
+.attendance-yearly__line {
+  fill: none;
+  stroke: var(--color-primary-dark);
+  stroke-width: 5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.attendance-yearly__dot {
+  fill: #fff;
+  stroke: var(--color-primary-dark);
+  stroke-width: 4;
+}
+
+.attendance-yearly__value {
+  fill: var(--color-text);
+  font-size: 24px;
+  font-weight: var(--font-weight-bold);
+}
+
+/* その年の総イベント数（点線） */
+.attendance-yearly__total-line {
+  fill: none;
+  stroke: var(--color-secondary);
+  stroke-width: 3;
+  stroke-dasharray: 8 8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.attendance-yearly__total-value {
+  fill: var(--color-secondary-dark);
+  font-size: 20px;
+  font-weight: var(--font-weight-semibold);
+}
+
+/* 凡例 */
+.attendance-yearly__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-xs) var(--spacing-md);
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.attendance-yearly__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.attendance-yearly__legend-line {
+  display: inline-block;
+  width: 18px;
+  border-top: 3px solid var(--color-primary-dark);
+}
+
+.attendance-yearly__legend-line--total {
+  border-top: 2px dashed var(--color-secondary);
+}
+
+.attendance-yearly__legend-hint {
+  color: var(--color-text-muted);
+}
