@@ -22,9 +22,16 @@ export const MAX_LIVE_ID_CODE_POINTS = 256 as const
 
 /**
  * Maximum length of the complete Canonical Attendance URL in characters.
- * GitHub Pagesのリクエスト長の制限（約8KB）に余裕を持たせた値。ライブID20文字で約190件分。
+ * GitHub Pagesのリクエスト長の制限（約8KB）に余裕を持たせた値。
+ * 短縮キー（8文字）の短縮形式で約740件、JSON形式（ライブID20文字）で約190件分。
  */
 export const MAX_ATTENDANCE_URL_LENGTH = 6_000 as const
+
+/**
+ * 短縮キーの最小文字数。Firestore自動IDの先頭8文字は62^8通りあり、
+ * 登録ライブ数の範囲では実質的に重複しない。重複する場合は文字数を伸ばす。
+ */
+export const MIN_SHORT_LIVE_REF_LENGTH = 8 as const
 
 /**
  * QRコードを表示・保存できる最大件数。これを超えるとURLがQRコードの容量に収まらない。
@@ -145,6 +152,7 @@ export type AttendanceStateValidationResult =
 
 export type AttendanceDecodeFailureCode =
   | 'malformed_base64url'
+  | 'malformed_compact_state'
   | 'decoded_payload_too_large'
   | 'malformed_utf8'
   | 'malformed_json'

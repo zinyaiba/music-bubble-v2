@@ -67,6 +67,42 @@ describe('encodeAttendanceState', () => {
   })
 })
 
+describe('compact form', () => {
+  it('encodes same-length alphanumeric references as 2.<k>.<keys>', () => {
+    expect(mustEncode(state(['AbCdEfGh', 'Qwertyui']))).toBe('2.8.AbCdEfGhQwertyui')
+    expect(mustEncode(state(['x', 'y']))).toBe('2.1.xy')
+  })
+
+  it('falls back to JSON for mixed lengths or other characters', () => {
+    expect(mustEncode(state(['AbCdEfGh', 'Qwertyu']))).toMatch(/^eyJ2/)
+    expect(mustEncode(state(['live-a', 'live-b']))).toMatch(/^eyJ2/)
+  })
+
+  it('round-trips and skips the JSON byte gate', () => {
+    // 1,000 keys: about 11,000 bytes as JSON, well over the 8,192-byte gate.
+    const ids = Array.from({ length: 1000 }, (_, i) => `K${String(i).padStart(7, '0')}`)
+    const encoded = mustEncode(state(ids))
+    expect(encoded.length).toBe(2 + 2 + 8000)
+    expect(decodeAttendanceState(encoded)).toEqual({ ok: true, value: state(ids) })
+  })
+
+  it('rejects malformed compact values', () => {
+    for (const input of [
+      '2.',
+      '2.8.',
+      '2.08.AbCdEfGh',
+      '2.0.a',
+      '2.8.AbCdEfG',
+      '2.8.AbCd-fGh',
+      '2.257.' + 'a'.repeat(257),
+      '2.x.ab',
+    ]) {
+      expect(decodeAttendanceState(input)).toEqual({ ok: false, code: 'malformed_compact_state' })
+    }
+    expect(decodeAttendanceState('2.2.abab')).toEqual({ ok: false, code: 'duplicate_live_id' })
+  })
+})
+
 describe('decodeAttendanceState', () => {
   it('rejects bad alphabet, padding, length, and non-canonical trailing bits', () => {
     for (const input of ['', 'ab+c', 'ab/c', 'abc=', 'a', 'abcde', 'ab c']) {

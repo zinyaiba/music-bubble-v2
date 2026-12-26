@@ -4,8 +4,9 @@
  * Canonical form: origin + normalized `BASE_URL` + `/attendance-records/view`
  * + exactly one `a` query value, with no other query values and no hash.
  *
- * Build order: strict state validation → payload UTF-8 byte gate (8,192) →
- * Base64url encode → complete URL length gate (6,000).
+ * Build order: strict state validation → compact encode, or for the JSON
+ * form payload UTF-8 byte gate (8,192) → Base64url encode → complete URL
+ * length gate (6,000).
  *
  * Read order: href length gate (6,000) before URL parsing → exactly one
  * non-empty `a` value → codec decode (which gates decoded bytes before UTF-8,
@@ -16,17 +17,12 @@
  */
 import {
   MAX_ATTENDANCE_URL_LENGTH,
-  MAX_DECODED_ATTENDANCE_BYTES,
   type AttendanceDecodeResult,
   type AttendanceReadResult,
   type AttendanceRecordState,
   type AttendanceUrlResult,
 } from '../types'
-import {
-  decodeAttendanceState,
-  encodeAttendanceState,
-  toAttendancePayloadBytes,
-} from './attendanceCodec'
+import { decodeAttendanceState, encodeAttendanceState } from './attendanceCodec'
 
 export const ATTENDANCE_QUERY_KEY = 'a' as const
 export const ATTENDANCE_VIEW_PATH = 'attendance-records/view' as const
@@ -74,13 +70,7 @@ export function buildCanonicalAttendanceUrl(
   origin: string,
   baseUrl: string
 ): AttendanceShareUrlResult {
-  const payload = toAttendancePayloadBytes(state)
-  if (!payload.ok) return { ok: false, code: 'invalid_state' }
-
-  if (payload.bytes.byteLength > MAX_DECODED_ATTENDANCE_BYTES) {
-    return { ok: false, code: 'decoded_payload_too_large' }
-  }
-
+  // The codec validates the state and applies the 8,192-byte gate to the JSON form.
   const encoded = encodeAttendanceState(state)
   if (!encoded.ok) return { ok: false, code: encoded.code }
 

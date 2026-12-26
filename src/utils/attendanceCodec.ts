@@ -1,8 +1,12 @@
 /**
- * Versioned V1 codec for attendance record state.
+ * Versioned codec for attendance record state.
  *
- * Wire format: compact JSON `{"v":1,"l":[...]}` (key order fixed as `v`, `l`)
- * → UTF-8 via `TextEncoder` → canonical unpadded Base64url.
+ * Wire formats:
+ * - Compact: `2.<k>.<keys>` when every Live reference is ASCII alphanumeric
+ *   with the same length `k` (short keys or Firestore IDs). About 8 characters
+ *   per Live with 8-character keys.
+ * - V1 JSON (fallback): `{"v":1,"l":[...]}` (key order fixed as `v`, `l`)
+ *   → UTF-8 via `TextEncoder` → canonical unpadded Base64url.
  *
  * Decode check order: Base64url alphabet → length mod 4 → re-encode match →
  * decoded byte gate (8,192) → fatal UTF-8 → JSON → plain object → exact own
@@ -15,6 +19,7 @@
 import {
   ATTENDANCE_SCHEMA_VERSION,
   MAX_DECODED_ATTENDANCE_BYTES,
+  MAX_LIVE_ID_CODE_POINTS,
   type AttendanceDecodeResult,
   type AttendancePayloadV1,
   type AttendanceRecordState,
@@ -77,7 +82,9 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
  * Validates the state and returns the UTF-8 bytes of its V1 JSON payload.
  * Lets URL builders check the byte size before Base64url encoding.
  */
-export function toAttendancePayloadBytes(state: AttendanceRecordState): AttendancePayloadBytesResult {
+export function toAttendancePayloadBytes(
+  state: AttendanceRecordState
+): AttendancePayloadBytesResult {
   const validated = validateAttendanceRecordState(state)
   if (!validated.ok) return { ok: false, code: 'invalid_state' }
 
@@ -88,9 +95,61 @@ export function toAttendancePayloadBytes(state: AttendanceRecordState): Attendan
   return { ok: true, bytes: new TextEncoder().encode(JSON.stringify(payload)) }
 }
 
-/** Encodes a valid state as deterministic, canonical unpadded V1 Base64url. */
+/**
+ * Compact form: `2.<k>.<keys>` where every Live reference is ASCII
+ * alphanumeric with the same length `k` (1–256, decimal without leading
+ * zeros) and `<keys>` is their concatenation in state order. `.` never
+ * appears in Base64url, so the prefix cannot collide with the JSON form.
+ */
+export const ATTENDANCE_COMPACT_PREFIX = '2.' as const
+const COMPACT_REF_PATTERN = /^[A-Za-z0-9]+$/
+const COMPACT_STATE_PATTERN = /^2\.([1-9][0-9]{0,2})\.([A-Za-z0-9]+)$/
+
+/** Returns the compact form when every reference qualifies; otherwise `undefined`. */
+function encodeCompact(liveIds: readonly string[]): string | undefined {
+  const length = liveIds[0].length
+  if (length > MAX_LIVE_ID_CODE_POINTS) return undefined
+  for (const liveId of liveIds) {
+    if (liveId.length !== length || !COMPACT_REF_PATTERN.test(liveId)) return undefined
+  }
+  return `${ATTENDANCE_COMPACT_PREFIX}${length}.${liveIds.join('')}`
+}
+
+function decodeCompact(encoded: string): AttendanceDecodeResult {
+  const match = COMPACT_STATE_PATTERN.exec(encoded)
+  if (match === null) return { ok: false, code: 'malformed_compact_state' }
+
+  const length = Number(match[1])
+  const keys = match[2]
+  if (length > MAX_LIVE_ID_CODE_POINTS || keys.length % length !== 0) {
+    return { ok: false, code: 'malformed_compact_state' }
+  }
+
+  const liveIds: string[] = []
+  for (let offset = 0; offset < keys.length; offset += length) {
+    liveIds.push(keys.slice(offset, offset + length))
+  }
+  const validated = validateAttendanceLiveIds(liveIds)
+  if (!validated.ok) return { ok: false, code: validated.code }
+  return {
+    ok: true,
+    value: { schemaVersion: ATTENDANCE_SCHEMA_VERSION, liveIds: validated.value },
+  }
+}
+
+/**
+ * Encodes a valid state deterministically: the compact form when every Live
+ * reference qualifies, otherwise canonical unpadded V1 Base64url JSON (whose
+ * payload is limited to 8,192 bytes).
+ */
 export function encodeAttendanceState(state: AttendanceRecordState): AttendanceEncodeResult {
-  const payload = toAttendancePayloadBytes(state)
+  const validated = validateAttendanceRecordState(state)
+  if (!validated.ok) return { ok: false, code: 'invalid_state' }
+
+  const compact = encodeCompact(validated.value.liveIds)
+  if (compact !== undefined) return { ok: true, encoded: compact, byteLength: compact.length }
+
+  const payload = toAttendancePayloadBytes(validated.value)
   if (!payload.ok) return payload
 
   const byteLength = payload.bytes.byteLength
@@ -100,9 +159,10 @@ export function encodeAttendanceState(state: AttendanceRecordState): AttendanceE
   return { ok: true, encoded: bytesToBase64url(payload.bytes), byteLength }
 }
 
-/** Decodes and strictly validates an Encoded Attendance State. */
+/** Decodes and strictly validates an Encoded Attendance State (compact or V1 JSON). */
 export function decodeAttendanceState(encoded: string): AttendanceDecodeResult {
   if (typeof encoded !== 'string') return { ok: false, code: 'malformed_base64url' }
+  if (encoded.startsWith(ATTENDANCE_COMPACT_PREFIX)) return decodeCompact(encoded)
 
   const bytes = decodeCanonicalBase64url(encoded)
   if (bytes === undefined) return { ok: false, code: 'malformed_base64url' }

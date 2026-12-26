@@ -34,6 +34,7 @@ import {
   type AttendanceRecordState,
   type AttendanceViewRouteState,
 } from '../types/attendanceRecord'
+import type { Live } from '../types'
 import { DEFAULT_ATTENDANCE_FILTERS } from '../utils/attendanceLiveFilter'
 import { getAttendanceOperationAnnouncement } from '../utils/attendanceOperationGate'
 import {
@@ -45,6 +46,7 @@ import {
   setAttendanceSelected,
   setAttendanceSelectedMany,
 } from '../utils/attendanceSelection'
+import { normalizeAttendanceSelection, shortenAttendanceLiveIds } from '../utils/attendanceLiveRef'
 import { ATTENDANCE_QUERY_KEY, buildCanonicalAttendanceUrl } from '../utils/attendanceShareUrl'
 import './AttendanceRecordCreatePage.css'
 
@@ -102,6 +104,9 @@ export function AttendanceRecordCreatePage() {
     init.mode === 'new' ? new Set(loadAttendanceDraft()) : new Set(init.selectedIds)
   )
 
+  // 短縮キーを完全なライブIDへ置き換えただけの選択（利用者の操作ではないため下書き保存しない）
+  const [normalizedSelection, setNormalizedSelection] = useState<Set<string> | null>(null)
+
   // チェック内容が変わるたびに下書きを保存する（初回表示時は保存しない）
   const isFirstSelectionRef = useRef(true)
   useEffect(() => {
@@ -109,8 +114,9 @@ export function AttendanceRecordCreatePage() {
       isFirstSelectionRef.current = false
       return
     }
+    if (selectedIds === normalizedSelection) return
     saveAttendanceDraft(selectedIds)
-  }, [selectedIds])
+  }, [selectedIds, normalizedSelection])
   const [filters, setFilters] = useState<AttendanceFilterState>(() => ({
     ...DEFAULT_ATTENDANCE_FILTERS,
     sort: init.sort,
@@ -121,6 +127,19 @@ export function AttendanceRecordCreatePage() {
   const livesResult = useAttendanceLives()
   const { status, lives, operationState, retry } = livesResult
   const isReady = status === 'ready'
+
+  // 短縮キーで渡された選択（編集時のURL由来）を、ライブ読み込み後に完全なライブIDへ置き換える。
+  // 描画中に更新して、置き換え前の状態（参照できない選択の表示など）を一瞬でも出さない。
+  const [normalizedLives, setNormalizedLives] = useState<readonly Live[] | null>(null)
+  if (isReady && normalizedLives !== lives) {
+    setNormalizedLives(lives)
+    const normalized = normalizeAttendanceSelection(selectedIds, lives)
+    if (normalized !== selectedIds) {
+      const next = new Set(normalized)
+      setNormalizedSelection(next)
+      setSelectedIds(next)
+    }
+  }
 
   const unavailableIds = useMemo(
     () => (isReady ? getUnavailableSelectionIds(selectedIds, lives, originalState) : []),
@@ -199,7 +218,12 @@ export function AttendanceRecordCreatePage() {
       return
     }
 
-    const target = buildViewTarget(built.state)
+    // URLを短くするため、曖昧にならない範囲でライブIDを先頭8文字以上の短縮キーにする
+    const state: AttendanceRecordState = {
+      schemaVersion: built.state.schemaVersion,
+      liveIds: shortenAttendanceLiveIds(built.state.liveIds, lives),
+    }
+    const target = buildViewTarget(state)
     if (!target.ok) {
       // selectionは保持したまま件数削減を案内する
       setBuildError(target.code)
@@ -207,10 +231,10 @@ export function AttendanceRecordCreatePage() {
     }
 
     setBuildError(null)
-    trackAttendanceAction(isEdit ? 'update_record' : 'create_record', built.state.liveIds.length)
+    trackAttendanceAction(isEdit ? 'update_record' : 'create_record', state.liveIds.length)
     const routeState: AttendanceViewRouteState = {
       kind: 'created-attendance',
-      attendanceState: built.state,
+      attendanceState: state,
     }
     navigate({ pathname: target.pathname, search: target.search }, { state: routeState })
   }

@@ -1,8 +1,10 @@
 /**
  * Resolution of attendance record state against the Live Repository.
  *
- * The resolver indexes repository Lives by ID, walks the state IDs once in
- * state order, and returns only Lives referenced by the state. IDs that the
+ * The resolver indexes repository Lives by ID, walks the state references
+ * once in state order, and returns only Lives referenced by the state. A
+ * reference is a full Live ID or a short key (see `attendanceLiveRef`);
+ * entries always carry the full Live ID. References that the
  * repository cannot resolve are returned as unavailable IDs. A repository with
  * duplicate Live IDs is treated as an integrity failure instead of choosing
  * one of the duplicates. Failures carry fixed codes only and never include
@@ -10,6 +12,7 @@
  */
 
 import type { AttendanceEntry, AttendanceRecord, AttendanceRecordState, Live } from '../types'
+import { createAttendanceLiveRefResolver } from './attendanceLiveRef'
 
 export type AttendanceRepositoryIntegrityCode = 'duplicate_repository_live_id'
 
@@ -51,17 +54,20 @@ export function resolveAttendanceRecordResult(
   state: AttendanceRecordState,
   lives: readonly Live[]
 ): AttendanceResolveResult {
-  const byId = indexLivesById(lives)
-  if (byId === null) return { ok: false, code: 'duplicate_repository_live_id' }
+  if (indexLivesById(lives) === null) return { ok: false, code: 'duplicate_repository_live_id' }
+  const resolve = createAttendanceLiveRefResolver(lives)
 
   const entries: AttendanceEntry[] = []
   const unavailableLiveIds: string[] = []
-  for (const liveId of state.liveIds) {
-    const live = byId.get(liveId)
+  const resolvedLiveIds = new Set<string>()
+  for (const ref of state.liveIds) {
+    const live = resolve(ref)
     if (live === undefined) {
-      unavailableLiveIds.push(liveId)
-    } else {
-      entries.push({ liveId, live, performanceLocation: getPerformanceLocation(live) })
+      unavailableLiveIds.push(ref)
+    } else if (!resolvedLiveIds.has(live.id)) {
+      // A full ID and its short key in the same state point to one Live; list it once.
+      resolvedLiveIds.add(live.id)
+      entries.push({ liveId: live.id, live, performanceLocation: getPerformanceLocation(live) })
     }
   }
 
@@ -106,14 +112,18 @@ export interface AttendanceEditPartition {
 export function partitionAttendanceEditSelection(
   state: AttendanceRecordState,
   lives: readonly Live[]
-): { ok: true; value: AttendanceEditPartition } | { ok: false; code: AttendanceRepositoryIntegrityCode } {
+):
+  | { ok: true; value: AttendanceEditPartition }
+  | { ok: false; code: AttendanceRepositoryIntegrityCode } {
   const resolved = resolveAttendanceRecordResult(state, lives)
   if (!resolved.ok) return resolved
+  const resolve = createAttendanceLiveRefResolver(lives)
 
   return {
     ok: true,
     value: {
-      selectedIds: new Set(state.liveIds),
+      // State order, with short keys replaced by the full Live IDs they resolve to.
+      selectedIds: new Set(state.liveIds.map((ref) => resolve(ref)?.id ?? ref)),
       availableIds: resolved.record.entries.map((entry) => entry.liveId),
       unavailableIds: [...resolved.record.unavailableLiveIds],
     },

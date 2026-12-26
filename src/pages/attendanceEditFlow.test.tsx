@@ -169,6 +169,38 @@ describe('attendance View → Edit → new URL flow', () => {
     expect(container.textContent).not.toContain('Gamma Live')
   })
 
+  it('creates short-key URLs for Firestore IDs and edits them with full IDs', async () => {
+    const firestoreLives: Live[] = [
+      makeLive('AbCdEfGh1234567890xy', 'Alpha Live', '2025-01-01T10:00:00.000Z'),
+      makeLive('Qwertyui0987654321ab', 'Beta Live', '2024-01-01T10:00:00.000Z'),
+    ]
+    vi.spyOn(liveService, 'getAllLives').mockResolvedValue(firestoreLives)
+    const shortState: AttendanceRecordState = { schemaVersion: 1, liveIds: ['AbCdEfGh'] }
+    const built = buildCanonicalAttendanceUrl(
+      shortState,
+      window.location.origin,
+      import.meta.env.BASE_URL
+    )
+    if (!built.ok) throw new Error(built.code)
+    expect(built.encodedState).toBe('2.8.AbCdEfGh')
+    const { container, router } = await mountView(`?${ATTENDANCE_QUERY_KEY}=${built.encodedState}`)
+
+    expect(container.querySelector('a[href="/lives/AbCdEfGh1234567890xy"]')).not.toBeNull()
+
+    clickForTest(button(container, '編集する'))
+    await flushAsyncUpdates()
+    expect(checkboxFor(container, 'Alpha Live').checked).toBe(true)
+    expect(container.textContent).not.toContain('参照できない選択')
+
+    clickForTest(checkboxFor(container, 'Beta Live'))
+    clickForTest(button(container, '参戦記録を作成'))
+    await flushAsyncUpdates()
+
+    expect(router.state.location.search).toBe(`?${ATTENDANCE_QUERY_KEY}=2.8.AbCdEfGhQwertyui`)
+    expect(container.textContent).toContain('Alpha Live')
+    expect(container.textContent).toContain('Beta Live')
+  })
+
   it('opens Live detail with a history push and Back restores the same query URL', async () => {
     vi.spyOn(liveService, 'getAllLives').mockResolvedValue(lives)
     const search = originalSearch()

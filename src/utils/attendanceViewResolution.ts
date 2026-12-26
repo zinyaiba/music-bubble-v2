@@ -53,6 +53,7 @@ export function getAttendanceInvalidReasonMessage(code: AttendanceReadFailureCod
     case 'unsupported_version':
       return 'この参戦記録の形式には対応していません。'
     case 'malformed_base64url':
+    case 'malformed_compact_state':
     case 'malformed_utf8':
     case 'malformed_json':
       return '参戦記録のURLが壊れているため、読み込めません。URLが途中で切れていないか確認してください。'

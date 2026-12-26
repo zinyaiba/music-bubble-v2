@@ -379,6 +379,7 @@ export {
   MAX_ATTENDANCE_QR_SELECTIONS,
   ATTENDANCE_QR_ENABLED,
   MAX_DECODED_ATTENDANCE_BYTES,
+  MIN_SHORT_LIVE_REF_LENGTH,
 } from './attendanceRecord'
 export type {
   AttendanceRecordState,
