@@ -16,14 +16,13 @@ import { firebaseService } from '../services/firebaseService'
 import { cacheService } from '../services/cacheService'
 import { errorService } from '../services/errorService'
 import { AnalyticsEvents, trackEvent } from '../services/analyticsService'
-import { loadMyPageSettings } from '../services/myPageStorage'
-import { buildLivePostSearchUrl } from '../utils/livePostSearch'
 import { useOnlineStatus } from '../hooks'
 import { Header } from '../components/common/Header'
 import { Navigation } from '../components/common/Navigation'
 import { LoadingSpinner } from '../components/common/LoadingSpinner'
 import { ErrorMessage } from '../components/common/ErrorMessage'
 import { SetlistDisplay } from '../components/live/SetlistDisplay'
+import { LivePostSearchButton } from '../components/live/LivePostSearchButton'
 import './LiveDetailPage.css'
 
 /**
@@ -132,10 +131,6 @@ export function LiveDetailPage() {
   const [error, setError] = useState<string | null>(null)
   const [bingoEntryError, setBingoEntryError] = useState<string | null>(null)
 
-  // ライブ当時の投稿検索（検索オプションはマイページで設定する）
-  const [showMyPagePrompt, setShowMyPagePrompt] = useState(false)
-  const [postSearchError, setPostSearchError] = useState<string | null>(null)
-
   // ライブデータと楽曲データを取得
   useEffect(() => {
     const loadData = async () => {
@@ -235,45 +230,6 @@ export function LiveDetailPage() {
     const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(postContent)}`
     window.open(url, '_blank', 'noopener,noreferrer')
   }, [live])
-
-  // ライブ開催日前後の自分（とみな実さん）の投稿をXで検索
-  const handleSearchLivePosts = useCallback(() => {
-    if (!live) return
-
-    // 他タブでの変更も反映するため、押下時点の保存内容を読み直す
-    const settings = loadMyPageSettings()
-    if (!settings.xAccount) {
-      setShowMyPagePrompt(true)
-      return
-    }
-
-    const url = buildLivePostSearchUrl({
-      myAccount: settings.xAccount,
-      liveDateTime: live.dateTime,
-      days: settings.postSearchDays,
-      includeMinami: settings.includeMinamiPosts,
-    })
-    if (!url) {
-      setPostSearchError('開催日を取得できないため、投稿を検索できません。')
-      return
-    }
-
-    setPostSearchError(null)
-    trackEvent(AnalyticsEvents.ライブ_当時の投稿検索, {
-      live_id: live.id,
-      days: settings.postSearchDays,
-      include_minami: settings.includeMinamiPosts,
-    })
-    window.open(url, '_blank', 'noopener,noreferrer')
-  }, [live])
-
-  // マイページでの登録へ誘導
-  const handleGoToMyPage = useCallback(() => {
-    setShowMyPagePrompt(false)
-    navigate('/mypage', {
-      state: { returnTo: location.pathname, returnLabel: 'ライブ詳細に戻る' },
-    })
-  }, [navigate, location.pathname])
 
   // 表示中のライブを起点にセトリ予想ビンゴを作成
   const handleCreateSetlistBingo = useCallback(() => {
@@ -568,21 +524,10 @@ export function LiveDetailPage() {
                 </button>
 
                 {/* ライブ当時の投稿を確認（「ライブの思い出を投稿しよう」の下に揃える） */}
-                <button
-                  type="button"
+                <LivePostSearchButton
+                  live={live}
                   className="live-detail-page__share-button live-detail-page__share-button--x"
-                  onClick={handleSearchLivePosts}
-                >
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                  </svg>
-                  ライブ当時の投稿を確認する
-                </button>
-                {postSearchError && (
-                  <p className="live-detail-page__post-search-error" role="alert">
-                    {postSearchError}
-                  </p>
-                )}
+                />
               </div>
 
               {/* 埋め込みコンテンツセクション（上部に配置） */}
@@ -782,41 +727,6 @@ export function LiveDetailPage() {
                     <line x1="14" y1="11" x2="14" y2="17" />
                   </svg>
                   削除
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* マイページ登録の案内ダイアログ */}
-        {showMyPagePrompt && (
-          <div className="live-detail-page__delete-overlay">
-            <div
-              className="live-detail-page__delete-dialog"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="live-detail-mypage-prompt-title"
-            >
-              <h3 id="live-detail-mypage-prompt-title" className="live-detail-page__prompt-title">
-                Xアカウントを登録してください
-              </h3>
-              <p className="live-detail-page__delete-message">
-                ライブ当時の投稿を確認するには、マイページで自分のXアカウント名を登録してください。
-              </p>
-              <div className="live-detail-page__delete-actions">
-                <button
-                  type="button"
-                  className="live-detail-page__delete-cancel"
-                  onClick={() => setShowMyPagePrompt(false)}
-                >
-                  閉じる
-                </button>
-                <button
-                  type="button"
-                  className="live-detail-page__prompt-confirm"
-                  onClick={handleGoToMyPage}
-                >
-                  マイページで登録する
                 </button>
               </div>
             </div>

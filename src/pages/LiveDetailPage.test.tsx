@@ -256,11 +256,13 @@ describe('LiveDetailPage ライブ当時の投稿を確認する', () => {
 
     click(getButton(container, 'ライブ当時の投稿を確認する'))
     expect(openSpy).not.toHaveBeenCalled()
-    expect(container.querySelector('[role="dialog"]')?.textContent).toContain(
-      'マイページで自分のXアカウント名を登録してください'
-    )
+    // ダイアログはカルーセル内でも全画面表示できるよう body 直下に描画される
+    const dialog = document.body.querySelector<HTMLElement>(':scope > * [role="dialog"]')
+    expect(container.contains(dialog)).toBe(false)
+    expect(dialog?.textContent).toContain('マイページで自分のXアカウント名を登録してください')
 
-    click(getButton(container, 'マイページで登録する'))
+    click(getButton(dialog!, 'マイページで登録する'))
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull()
     expect(getRouteCapture(container)).toEqual({
       pathname: '/mypage',
       state: {

@@ -32,6 +32,7 @@ import { Navigation } from '../components/common/Navigation'
 import { LoadingSpinner } from '../components/common/LoadingSpinner'
 import { ErrorMessage } from '../components/common/ErrorMessage'
 import { SetlistDisplay } from '../components/live/SetlistDisplay'
+import { LivePostSearchButton } from '../components/live/LivePostSearchButton'
 import './TourDetailPage.css'
 
 /**
@@ -617,6 +618,14 @@ export function TourDetailPage() {
                           </>
                         )}
                       </button>
+
+                      {/* ライブ当時の投稿を確認（「ライブの思い出を投稿しよう」の下に揃える） */}
+                      <LivePostSearchButton
+                        live={performance}
+                        className="tour-detail-page__share-button tour-detail-page__share-button--x"
+                        ariaLabel={`${performance.tourLocation || performance.venueName}公演のライブ当時の投稿を確認する`}
+                        returnLabel="ツアー詳細に戻る"
+                      />
                     </div>
 
                     {/* 埋め込みコンテンツ（遅延読み込み：現在のスライドと前後1つのみ） */}

@@ -643,15 +643,23 @@
 }
 
 /* ライブの思い出投稿ボタン */
+/* 2列グリッド: 1行目「思い出を投稿」「コピー」、2行目「当時の投稿を確認」を1列目に揃える */
 .tour-detail-page__share-section {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto auto;
   justify-content: center;
   gap: 6px;
   padding: 8px 12px;
   background: var(--color-surface);
   border-radius: var(--border-radius-md);
   box-shadow: var(--shadow-sm);
+}
+
+/* 2列が収まらない狭い画面では1列に並べる */
+@media (max-width: 400px) {
+  .tour-detail-page__share-section {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .tour-detail-page__share-button {

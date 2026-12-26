@@ -19,3 +19,5 @@ export type { TourCardProps } from './TourCard'
 
 export { PerformanceAccordion } from './PerformanceAccordion'
 export type { PerformanceAccordionProps } from './PerformanceAccordion'
+export { LivePostSearchButton } from './LivePostSearchButton'
+export type { LivePostSearchButtonProps } from './LivePostSearchButton'
